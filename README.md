@@ -8,6 +8,7 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 ## 機能
 
 - **数値 → 日時**: FILETIME（LDAP の Integer8。1601-01-01 UTC からの 100 ns の数）を UTC・端末の時刻・選んだタイムゾーン（IANA 名、Intl）で表示。ISO 8601、16 進、Unix 秒・ミリ秒、.NET DateTime.Ticks、一般化時刻、今からの日数も
+- 欄が空の間は、例（`main.js` の `EXAMPLE`。placeholder と同じ行）の結果を「例」の印つきで出す。欄の値・保存・共有リンク・コピーには入れない。1 行の結果だけで、日時 → 数値・まとめて変換には無い
 - 入力は 10 進（カンマ・空白入り可）、`0x` の 16 進（最上位ビットは負）、「`pwdLastSet : 134…`」「`accountExpires=…`」の行、Unix 秒・ミリ秒、.NET ticks、一般化時刻（`20260924083000.0Z`）、日時の文字列。「自動」は 10〜11 桁を Unix 秒、12〜14 桁を Unix ミリ秒、それ以外を FILETIME として読む
 - **特別な値の説明**: accountExpires の `0`・`9223372036854775807`（無期限）、pwdLastSet の `0`（次回ログオン時に変更）と `-1`、lockoutTime の `0`、msDS-UserPasswordExpiryTimeComputed の `0`・最大値、maxPwdAge の最小値（無期限）。負の値（maxPwdAge・lockoutDuration などの期間）は日・時・分で表示
 - 属性ごとの注意: lastLogonTimestamp の 9〜14 日の遅れ、lastLogon は DC ごと、accountExpires は ADUC で 1 日前に表示、pwdLastSet からの経過日数と最大有効期間（既定 42 日）での期限

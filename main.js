@@ -31,7 +31,7 @@
       daysAgo: '{n} 日前', daysLater: '{n} 日後', days: '{n} 日', minutes: '{n} 分',
       tooFar: '（9999 年より後は表せません）',
       read: { filetime: 'FILETIME（LDAP の Integer8）として読みました', unix: 'Unix 秒として読みました', unixms: 'Unix ミリ秒として読みました', dotnet: '.NET DateTime.Ticks として読みました', gentime: '一般化時刻として読みました', datetime: '日時として読みました' },
-      attrPrefix: '属性: ',
+      attrPrefix: '属性: ', example: '例',
       dotnetHint: 'もし .NET の DateTime.Ticks なら: {d} UTC（上の「数値の種類」で切り替えられます）',
       err: {
         empty: '数値を入れてください。', number: '数値として読めませんでした。10 進・16 進（0x…）・日時（2026-09-24 08:30）・一般化時刻（20260924083000.0Z）が使えます。',
@@ -82,7 +82,7 @@
       daysAgo: '{n} days ago', daysLater: 'in {n} days', days: '{n} days', minutes: '{n} minutes',
       tooFar: '(not representable after year 9999)',
       read: { filetime: 'Read as FILETIME (LDAP Integer8)', unix: 'Read as Unix seconds', unixms: 'Read as Unix milliseconds', dotnet: 'Read as .NET DateTime.Ticks', gentime: 'Read as generalized time', datetime: 'Read as a date and time' },
-      attrPrefix: 'Attribute: ',
+      attrPrefix: 'Attribute: ', example: 'Example',
       dotnetHint: 'If this is a .NET DateTime.Ticks value: {d} UTC (switch "Value type" above).',
       err: {
         empty: 'Enter a value.', number: 'Could not read that as a number. Use decimal, hex (0x…), a date (2026-09-24 08:30) or generalized time (20260924083000.0Z).',
@@ -174,19 +174,21 @@
     rin: $('dt'), rout: $('reverse-result'), bulk: $('bulk'), bout: $('bulk-result'), msg: $('msg')
   };
 
+  // 開いた時点に見せる例。欄が空の間だけ、入力の代わりに読む（欄の値・保存・リンク・コピーには入れない）。index.html・en/index.html の placeholder と同じ行
+  var EXAMPLE = 'pwdLastSet: 134347122000000000';
+
   function row(label, value, copy) {
     return '<tr><th scope="row">' + esc(label) + '</th><td><span class="v">' + esc(value) + '</span>' +
       (copy ? ' <button type="button" class="copy" data-copy="' + esc(value) + '">' + (LANG === 'ja' ? 'コピー' : 'Copy') + '</button>' : '') + '</td></tr>';
   }
 
   function renderSingle() {
-    var text = el.input.value;
-    // 空のときは「—」（SCREEN.md 3 章。結果の場所は読み込み時から見せておく）
-    if (!text.trim()) { el.out.innerHTML = '<p class="empty">—</p>'; return; }
-    var p = C.parseSingle(text, el.mode.value, tz);
-    var attr = el.attr.value || p.attr || '';
+    var example = !el.input.value.trim();
+    var p = example ? C.parseSingle(EXAMPLE, 'auto', tz) : C.parseSingle(el.input.value, el.mode.value, tz);
+    var attr = (!example && el.attr.value) || p.attr || '';
+    el.out.ariaLive = example ? 'off' : 'polite';   // 例は読み上げない
     if (!p.ok) { el.out.hidden = false; el.out.innerHTML = '<p class="error">' + esc(T.err[p.error] || T.err.number) + '</p>'; return; }
-    var html = '<p class="small read">' + esc(T.read[p.source]) + (attr ? ' ・ ' + esc(T.attrPrefix + attr) : '') + '</p>';
+    var html = '<p class="small read">' + (example ? '<span class="example-mark">' + esc(T.example) + '</span>' : '') + esc(T.read[p.source]) + (attr ? ' ・ ' + esc(T.attrPrefix + attr) : '') + '</p>';
     var ticks = p.ticks;
     var info = p.source === 'filetime' ? C.interpret(p.value, attr) : { kind: 'datetime', ticks: ticks, notes: [] };
     var noteVals = {};
@@ -245,6 +247,8 @@
       ? 'ほかの属性もまとめて見るなら → <a href="../ADSearch/">ADSearch</a>（RSAT なしで AD のユーザー・グループを検索する PowerShell）'
       : 'Need these attributes for many users at once? → <a href="../../ADSearch/en/">ADSearch</a> (search AD from PowerShell without RSAT)') + '</p>';
     el.out.hidden = false;
+    // 例には、コピーとリンクのボタンを出さない
+    if (example) { el.out.innerHTML = html.replace(/<p class="actions">.*?<\/p>| <button .*?<\/button>/g, ''); return; }
     el.out.innerHTML = html;
     $('share').addEventListener('click', function () {
       var url = location.href.split('#')[0] + C.toShareHash(p.source === 'filetime' ? String(p.value) : p.raw, attr);

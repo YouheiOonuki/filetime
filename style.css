@@ -140,6 +140,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .examples .small { margin: 0; }
 .result { border-top: 1px solid var(--border); padding-top: var(--sp-3); margin-top: 0; }
 .result .read { margin: 0 0 var(--sp-2); }
+#value::placeholder { font-size: var(--fs-s); }   /* 例の 1 行（属性の名前つき）が 390 幅で切れない大きさ */
+.example-mark { display: inline-block; margin-right: var(--sp-2); padding: 0 var(--sp-2); border: 1px solid var(--error); border-radius: var(--radius); font-weight: 700; line-height: 1.5; color: var(--error); }   /* 開いた時点に見せる例の印 */
 .error { color: var(--error); font-weight: 700; }
 .notice { margin-bottom: var(--sp-3); }
 .notice p + p { margin-top: var(--sp-1); }
@@ -182,7 +184,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* ===========================
    画面の骨組み（yorozu-plans の docs/SCREEN.md 1.1。yorozu-template の style.css の部品）
-   値を入れる欄 → 結果（空のときは「—」）→ くわしく入れる（details.opt）、印刷で広告を消す
+   値を入れる欄 → 結果（空のときは例）→ くわしく入れる（details.opt）、印刷で広告を消す
    =========================== */
 .result .empty { color: var(--muted); margin: 0; }
 details.card.opt { padding: 0 var(--sp-4); margin-bottom: var(--sp-3); }
