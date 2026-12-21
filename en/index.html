@@ -57,12 +57,12 @@
 
   <main class="app-main">
 
-    <!-- 画面の骨組み「入力 → 結果」（yorozu-plans の docs/SCREEN.md 1.1）。値を入れる欄 → 結果（空のときは「—」）→ くわしく入れる -->
+    <!-- 画面の骨組み「入力 → 結果」（yorozu-plans の docs/SCREEN.md 1.1）。値を入れる欄 → 結果（空のときは例）→ くわしく入れる -->
     <section class="card" aria-labelledby="h-single">
       <h2 id="h-single">Timestamp → date</h2>
       <div class="field">
         <label for="value">Value (18-digit number, hex, or a whole line such as "pwdLastSet : 134…"). Commas, spaces and 0x hex are fine.</label>
-        <input type="text" id="value" class="wide mono" inputmode="text" autocomplete="off" spellcheck="false" placeholder="e.g. 134000000000000000">
+        <input type="text" id="value" class="wide mono" inputmode="text" autocomplete="off" spellcheck="false" placeholder="e.g. pwdLastSet: 134347122000000000">
       </div>
       <div class="examples" role="group" aria-label="Examples">
         <span class="small">Examples:</span>
