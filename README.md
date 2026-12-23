@@ -8,6 +8,7 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 ## 機能
 
 - **数値 → 日時**: FILETIME（LDAP の Integer8。1601-01-01 UTC からの 100 ns の数）を UTC・端末の時刻・選んだタイムゾーン（IANA 名、Intl）で表示。ISO 8601、16 進、Unix 秒・ミリ秒、.NET DateTime.Ticks、一般化時刻、今からの日数も
+- 画面は「表が答えになる画面」（yorozu-plans の DESIGN 4.2）: 値と属性の欄 → 面（頭の 1 行・主のボタン・項目と値の表）→ コマンド・リンク → 数値の種類などの畳み。頭の 1 行は、日時なら選んだタイムゾーンの秒まで、無期限・0 は語（`main.js` の `STR` の `lead`）、期間は 0 でない単位だけ
 - 欄が空の間は、例（`main.js` の `EXAMPLE`。placeholder と同じ行）の結果を「例」の印つきで出す。欄の値・保存・共有リンク・コピーには入れない。1 行の結果だけで、日時 → 数値・まとめて変換には無い
 - 入力は 10 進（カンマ・空白入り可）、`0x` の 16 進（最上位ビットは負）、「`pwdLastSet : 134…`」「`accountExpires=…`」の行、Unix 秒・ミリ秒、.NET ticks、一般化時刻（`20260924083000.0Z`）、日時の文字列。「自動」は 10〜11 桁を Unix 秒、12〜14 桁を Unix ミリ秒、それ以外を FILETIME として読む
 - **特別な値の説明**: accountExpires の `0`・`9223372036854775807`（無期限）、pwdLastSet の `0`（次回ログオン時に変更）と `-1`、lockoutTime の `0`、msDS-UserPasswordExpiryTimeComputed の `0`・最大値、maxPwdAge の最小値（無期限）。負の値（maxPwdAge・lockoutDuration などの期間）は日・時・分で表示
@@ -48,7 +49,7 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 | `constants.js` | 出典（Microsoft の文書と確認日） |
 | `main.js` | 画面の制御。日英の文言（`STR`）を `<html lang>` で切り替える |
 | `screen.js` | 画面の部品（折りたたみの状態表示。yorozu-template と同じ） |
-| `style.css` | 見た目（和紙風の配色、ダークモード対応）。先頭の `yorozu-common:begin`〜`end` はサイト共通の部品とトークン（手で直さない。正本は youheioonuki.github.io の `tools/common/yorozu-common.css`、`tools/sync-common.mjs` で配る） |
+| `style.css` | 見た目（ダークモード対応）。`skin-v3.css` を後に読む。先頭の `yorozu-common:begin`〜`end` はサイト共通の部品とトークン（手で直さない。正本は youheioonuki.github.io の `tools/common/yorozu-common.css`、`tools/sync-common.mjs` で配る） |
 | `404.html` | ツール配下の存在しない URL で出るページ（サイト共通のもの） |
 | `favicon.svg` / `apple-touch-icon.png` / `og-image.png` | アイコン / ホーム画面用アイコン / SNS 共有用画像（1200×630） |
 | `sitemap.xml` | サイトマップ（日英 4 ページ、hreflang つき） |

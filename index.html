@@ -22,7 +22,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
@@ -46,47 +46,33 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./skin-v3.css">
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>FILETIME・LDAP タイムスタンプ変換</h1>
-    <p class="subtitle">AD の 18 桁の日時を読める形に。値は外部に送信しません。</p>
-    <p class="lang-switch"><a href="./en/" hreflang="en" lang="en">English</a></p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
+    <a class="v3-lang" href="./en/" lang="en" hreflang="en">English</a>
   </header>
 
-  <main class="app-main">
+  <main class="v3-table">
 
-    <!-- 画面の骨組み「入力 → 結果」（yorozu-plans の docs/SCREEN.md 1.1）。値を入れる欄 → 結果（空のときは例）→ くわしく入れる -->
-    <section class="card" aria-labelledby="h-single">
-      <h2 id="h-single">数値 → 日時</h2>
-      <div class="field">
-        <label for="value">値（18 桁の数か「属性 : 値」の行。カンマ入り・0x の 16 進も読みます）</label>
-        <input type="text" id="value" class="wide mono" inputmode="text" autocomplete="off" spellcheck="false" placeholder="例：pwdLastSet: 134347122000000000">
-      </div>
-      <div class="examples" role="group" aria-label="例">
-        <span class="small">例：</span>
-        <button type="button" class="chip" data-example="pwdLastSet : 134347122000000000">pwdLastSet</button>
-        <button type="button" class="chip" data-example="lastLogonTimestamp : 134340000000000000">lastLogonTimestamp</button>
-        <button type="button" class="chip" data-example="accountExpires : 9223372036854775807">accountExpires 無期限</button>
-        <button type="button" class="chip" data-example="pwdLastSet : 0">pwdLastSet 0</button>
-        <button type="button" class="chip" data-example="maxPwdAge : -36288000000000">maxPwdAge</button>
-        <button type="button" class="chip" data-example="whenCreated : 20260924083000.0Z">whenCreated</button>
-      </div>
-      <div class="field-row">
+    <!-- 表が答えになる画面（yorozu-plans の docs/DESIGN.md 4.2）。欄 → 面（頭の 1 行・主のボタン・表。欄が空の間は例）→ コマンド・リンク → くわしく入れる -->
+    <div class="v3-ask">
+      <h1>FILETIME・LDAP タイムスタンプ変換</h1>
+      <div class="v3-two">
         <div class="field">
-          <label for="mode">数値の種類</label>
-          <select id="mode">
-            <option value="auto">自動（18 桁は FILETIME）</option>
-            <option value="filetime">FILETIME・LDAP（1601 年から 100 ns 単位）</option>
-            <option value="unix">Unix 秒</option>
-            <option value="unixms">Unix ミリ秒</option>
-            <option value="dotnet">.NET DateTime.Ticks</option>
-            <option value="gentime">一般化時刻（20260924083000.0Z）</option>
-            <option value="datetime">日時（2026-09-24 08:30）</option>
-          </select>
+          <label for="value">値、または「属性 : 値」の行</label>
+          <input type="text" id="value" class="mono" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例：pwdLastSet: 134347122000000000" aria-describedby="value-err">
         </div>
-        <div class="field">
+        <div class="field v3-len">
           <label for="attr">属性</label>
           <select id="attr">
             <option value="">行から読む・指定なし</option>
@@ -104,28 +90,59 @@
           </select>
         </div>
       </div>
-      <div id="result" class="result" aria-live="polite"><p class="empty">—</p></div>
-    </section>
+      <p class="field-error" id="value-err" role="alert" hidden></p>
+    </div>
+
+    <section class="v3-out" id="result" aria-label="結果" aria-live="polite"></section>
+    <p class="visually-hidden" id="copied" aria-live="polite"></p>
+
+    <div class="v3-after">
+      <div class="examples" role="group" aria-label="例">
+        <span class="small">例：</span>
+        <button type="button" class="chip" data-example="pwdLastSet : 134347122000000000">pwdLastSet</button>
+        <button type="button" class="chip" data-example="lastLogonTimestamp : 134340000000000000">lastLogonTimestamp</button>
+        <button type="button" class="chip" data-example="accountExpires : 9223372036854775807">accountExpires 無期限</button>
+        <button type="button" class="chip" data-example="pwdLastSet : 0">pwdLastSet 0</button>
+        <button type="button" class="chip" data-example="maxPwdAge : -36288000000000">maxPwdAge</button>
+        <button type="button" class="chip" data-example="whenCreated : 20260924083000.0Z">whenCreated</button>
+      </div>
+    <div id="more"></div>
+    <p id="msg" class="msg" role="status" aria-live="polite"></p>
 
     <!-- くわしく入れる（SCREEN.md 1.1 の 4）: タイムゾーン・パスワードの最大有効期間、日時 → 数値、まとめて変換。summary に今の状態（main.js の updateSummaries） -->
-    <div class="opts">
-      <details class="card opt" id="opt-tz">
-        <summary>表示するタイムゾーン: <span class="opt-state"></span></summary>
+    <div class="v3-opts">
+      <details class="v3-opt" id="opt-mode">
+        <summary>数値の種類<span class="opt-state"></span></summary>
         <div class="field">
-          <label for="tz">表示するタイムゾーン</label>
+          <label for="mode" class="visually-hidden">数値の種類</label>
+          <select id="mode">
+            <option value="auto">自動（18 桁は FILETIME）</option>
+            <option value="filetime">FILETIME・LDAP（1601 年から 100 ns 単位）</option>
+            <option value="unix">Unix 秒</option>
+            <option value="unixms">Unix ミリ秒</option>
+            <option value="dotnet">.NET DateTime.Ticks</option>
+            <option value="gentime">一般化時刻（20260924083000.0Z）</option>
+            <option value="datetime">日時（2026-09-24 08:30）</option>
+          </select>
+        </div>
+      </details>
+      <details class="v3-opt" id="opt-tz">
+        <summary>表示するタイムゾーン<span class="opt-state"></span></summary>
+        <div class="field">
+          <label for="tz" class="visually-hidden">表示するタイムゾーン</label>
           <select id="tz"></select>
         </div>
         <button type="button" class="btn" data-reset-storage="filetime_">保存したデータをすべて削除（初期状態に戻す）</button>
       </details>
-      <details class="card opt" id="opt-age">
-        <summary>パスワードの最大有効期間（日）: <span class="opt-state"></span></summary>
+      <details class="v3-opt" id="opt-age">
+        <summary>パスワードの最大有効期間（日）<span class="opt-state"></span></summary>
         <div class="field">
-          <label for="max-age">パスワードの最大有効期間（日）</label>
+          <label for="max-age" class="visually-hidden">パスワードの最大有効期間（日）</label>
           <input type="number" id="max-age" min="0" max="999" step="1" value="42" inputmode="numeric">
           <p class="hint">pwdLastSet の期限を出します。既定は 42 日。</p>
         </div>
       </details>
-      <details class="card opt" id="opt-reverse">
+      <details class="v3-opt" id="opt-reverse">
         <summary id="h-reverse">日時 → 数値</summary>
         <div class="field">
           <label for="dt">日時（選んだタイムゾーン）</label>
@@ -137,7 +154,7 @@
         </div>
         <div id="reverse-result" class="result" aria-live="polite"></div>
       </details>
-      <details class="card opt" id="opt-bulk">
+      <details class="v3-opt" id="opt-bulk">
         <summary id="h-bulk">まとめて変換（貼り付け）</summary>
         <div class="field">
           <label for="bulk">Get-ADUser・ldifde・csvde の出力</label>
@@ -147,12 +164,8 @@
         <p class="inline-row"><button type="button" class="btn btn-primary" id="bulk-run">変換する</button> <button type="button" class="btn" id="bulk-clear">クリア</button></p>
         <div id="bulk-result" aria-live="polite"></div>
       </details>
-    </div>
-
-    <p id="msg" class="small msg" role="status" aria-live="polite"></p>
-
     <!-- about-tool: 道具の説明（使い方ページの要約。yorozu-plans QUEUE Q-002） -->
-    <details class="about-tool card opt no-print" id="about-tool">
+    <details class="about-tool v3-opt no-print" id="about-tool">
       <summary>使い方・しくみ・注意</summary>
       <h3>FILETIME・LDAP タイムスタンプ変換でわかること</h3>
       <p>Active Directory の pwdLastSet・lastLogonTimestamp・accountExpires などの 18 桁の数を日時に直します。日時から FILETIME と LDAP フィルターの例も出します。</p>
@@ -169,11 +182,14 @@
       <p>読める形式と特別な値の一覧は<a href="./guide.html">FILETIME・LDAP タイムスタンプ変換の使い方</a>に。</p>
     </details>
     <!-- /about-tool -->
-    <p class="small link-row"><a href="./guide.html">使い方・よくある質問</a></p>
+    </div>
 
+    <p class="small link-row no-print"><a href="./guide.html">使い方・よくある質問</a></p>
+
+    </div>
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../">yorozu-craft トップ</a></li><!-- yorozu-foot:begin genre li --><!-- yorozu-foot:end -->
@@ -186,6 +202,7 @@
     <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
   </footer>
 
+  <script src="./screen-v3.js"></script>
   <script src="./used.js"></script>
   <script src="./calc.js"></script>
   <script src="./screen.js"></script>

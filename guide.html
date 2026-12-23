@@ -82,20 +82,29 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./skin-v3.css">
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>FILETIME・LDAP タイムスタンプ変換の使い方</h1>
-    <p class="subtitle">18 桁の数値の読み方・特別な値・よくある質問・根拠</p>
-    <p class="lang-switch"><a href="./en/guide.html" hreflang="en" lang="en">English</a></p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
+    <a class="v3-lang" href="./en/guide.html" lang="en" hreflang="en">English</a>
   </header>
 
-  <main class="app-main">
+  <main class="v3-read">
 
+    <h1>FILETIME・LDAP タイムスタンプ変換の使い方</h1>
     <p class="card">pwdLastSet や lastLogonTimestamp の 18 桁の数は、1601 年 1 月 1 日（UTC）からの 100 ナノ秒単位の数です。</p>
 
-    <p class="card lead-link"><a href="./">▶ FILETIME・LDAP タイムスタンプ変換を使う</a></p>
+    <p class="card"><a href="./">FILETIME・LDAP タイムスタンプ変換を使う</a></p>
+    <p class="subtitle"><a href="#howto">18 桁の数値の読み方</a>・<a href="#special">特別な値</a>・<a href="#faq">よくある質問</a>・<a href="#basis">根拠</a></p>
 
     <article class="card content" id="howto">
       <h2>使い方</h2>
@@ -108,15 +117,15 @@
       <p>貼った一覧に名前があれば、表のいちばん左に名前の列を出します。</p>
       <details>
         <summary>読める形式</summary>
-        <table>
+        <table class="stack">
           <thead><tr><th>形式</th><th>例</th><th>中身</th></tr></thead>
           <tbody>
-            <tr><td>FILETIME（LDAP の Integer8）</td><td><code>134347122000000000</code></td><td>1601-01-01 00:00 UTC からの 100 ナノ秒の数。pwdLastSet・lastLogon・lastLogonTimestamp・accountExpires・badPasswordTime・lockoutTime など</td></tr>
-            <tr><td>16 進</td><td><code>0x01DD2D4D7C4C8000</code></td><td>64 ビットの値。最上位ビットが立つ値は負（2 の補数）</td></tr>
-            <tr><td>期間（負の値）</td><td><code>-36288000000000</code></td><td>maxPwdAge・minPwdAge・lockoutDuration・lockOutObservationWindow。この例は 42 日</td></tr>
-            <tr><td>一般化時刻</td><td><code>20260924083000.0Z</code></td><td>whenCreated・whenChanged など。末尾 Z は UTC</td></tr>
-            <tr><td>Unix 秒・ミリ秒</td><td><code>1758702600</code></td><td>1970-01-01 UTC からの秒（10 桁）・ミリ秒（13 桁）</td></tr>
-            <tr><td>.NET DateTime.Ticks</td><td><code>639000000000000000</code></td><td>0001-01-01 からの 100 ナノ秒の数。FILETIME との差は 504911232000000000</td></tr>
+            <tr><td>FILETIME（LDAP の Integer8）</td><td data-l="例"><code>134347122000000000</code></td><td data-l="中身">1601-01-01 00:00 UTC からの 100 ナノ秒の数。pwdLastSet・lastLogon・lastLogonTimestamp・accountExpires・badPasswordTime・lockoutTime など</td></tr>
+            <tr><td>16 進</td><td data-l="例"><code>0x01DD2D4D7C4C8000</code></td><td data-l="中身">64 ビットの値。最上位ビットが立つ値は負（2 の補数）</td></tr>
+            <tr><td>期間（負の値）</td><td data-l="例"><code>-36288000000000</code></td><td data-l="中身">maxPwdAge・minPwdAge・lockoutDuration・lockOutObservationWindow。この例は <span class="v3-nb">42 日</span></td></tr>
+            <tr><td>一般化時刻</td><td data-l="例"><code>20260924083000.0Z</code></td><td data-l="中身">whenCreated・whenChanged など。末尾 Z は UTC</td></tr>
+            <tr><td>Unix 秒・ミリ秒</td><td data-l="例"><code>1758702600</code></td><td data-l="中身">1970-01-01 UTC からの秒（10 桁）・ミリ秒（13 桁）</td></tr>
+            <tr><td>.NET DateTime.Ticks</td><td data-l="例"><code>639000000000000000</code></td><td data-l="中身">0001-01-01 からの 100 ナノ秒の数。FILETIME との差は 504911232000000000</td></tr>
           </tbody>
         </table>
         <p>「自動」は 11 桁までを Unix 秒（5138 年まで）、12〜14 桁を Unix ミリ秒、それ以外を FILETIME として読みます。FILETIME だと 2200 年より後になる数には、.NET の Ticks としての読み方も添えます。</p>
@@ -128,18 +137,18 @@
       <p>accountExpires の 0 と 9223372036854775807 は無期限、pwdLastSet の 0 は「次回ログオン時にパスワード変更が必要」です。maxPwdAge などの負の値は期間です。</p>
       <details>
         <summary>特別な値の一覧</summary>
-        <table>
+        <table class="stack">
           <thead><tr><th>属性</th><th>値</th><th>意味</th></tr></thead>
           <tbody>
-            <tr><td>accountExpires</td><td><code>9223372036854775807</code>（0x7FFFFFFFFFFFFFFF）</td><td>無期限。アカウント作成時の既定値</td></tr>
-            <tr><td>accountExpires</td><td><code>0</code></td><td>無期限。一度設定した期限を外したとき</td></tr>
-            <tr><td>pwdLastSet</td><td><code>0</code></td><td>次回ログオン時にパスワード変更が必要（「パスワードを無期限にする」が無いとき）</td></tr>
-            <tr><td>pwdLastSet</td><td><code>-1</code>（書き込み時）</td><td>「次回ログオン時の変更」を外す</td></tr>
-            <tr><td>lastLogon・lastLogonTimestamp</td><td><code>0</code></td><td>記録なし</td></tr>
-            <tr><td>lockoutTime</td><td><code>0</code></td><td>ロックアウトされていない</td></tr>
-            <tr><td>msDS-UserPasswordExpiryTimeComputed</td><td><code>9223372036854775807</code></td><td>パスワードが期限切れにならない（無期限の設定・スマートカード必須・コンピューター／信頼アカウント・最大有効期間が無期限）</td></tr>
-            <tr><td>msDS-UserPasswordExpiryTimeComputed</td><td><code>0</code></td><td>pwdLastSet が 0 か未設定</td></tr>
-            <tr><td>maxPwdAge</td><td><code>-9223372036854775808</code>（0x8000000000000000）</td><td>最大有効期間が無期限</td></tr>
+            <tr><td>accountExpires</td><td data-l="値"><code>9223372036854775807</code>（0x7FFFFFFFFFFFFFFF）</td><td data-l="意味">無期限。アカウント作成時の既定値</td></tr>
+            <tr><td>accountExpires</td><td data-l="値"><code>0</code></td><td data-l="意味">無期限。一度設定した期限を外したとき</td></tr>
+            <tr><td>pwdLastSet</td><td data-l="値"><code>0</code></td><td data-l="意味">次回ログオン時にパスワード変更が必要（「パスワードを無期限にする」が無いとき）</td></tr>
+            <tr><td>pwdLastSet</td><td data-l="値"><code>-1</code>（書き込み時）</td><td data-l="意味">「次回ログオン時の変更」を外す</td></tr>
+            <tr><td>lastLogon・lastLogonTimestamp</td><td data-l="値"><code>0</code></td><td data-l="意味">記録なし</td></tr>
+            <tr><td>lockoutTime</td><td data-l="値"><code>0</code></td><td data-l="意味">ロックアウトされていない</td></tr>
+            <tr><td>msDS-UserPasswordExpiryTimeComputed</td><td data-l="値"><code>9223372036854775807</code></td><td data-l="意味">パスワードが期限切れにならない（無期限の設定・スマートカード必須・コンピューター／信頼アカウント・最大有効期間が無期限）</td></tr>
+            <tr><td>msDS-UserPasswordExpiryTimeComputed</td><td data-l="値"><code>0</code></td><td data-l="意味">pwdLastSet が 0 か未設定</td></tr>
+            <tr><td>maxPwdAge</td><td data-l="値"><code>-9223372036854775808</code>（0x8000000000000000）</td><td data-l="意味">最大有効期間が無期限</td></tr>
           </tbody>
         </table>
         <p>パスワードの有効期限そのものは msDS-UserPasswordExpiryTimeComputed に入っています（細かいパスワードポリシーも反映）。lastLogon は DC ごとの値で、ほかの DC に複製されません。</p>
@@ -205,7 +214,7 @@
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../">yorozu-craft トップ</a></li>
@@ -218,6 +227,7 @@
     <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
   </footer>
 
+  <script src="./screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

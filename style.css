@@ -79,19 +79,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 :where(html:not([data-skin="base"])) :where(body > footer) { font-size: var(--fs-s); }
 :where(html:not([data-skin="base"])) :where(.fixed-bar) { position: sticky; bottom: 0; background: var(--card); border-top: 1px solid var(--border); padding: var(--sp-2) var(--sp-4); }
 /* yorozu-common:end */
-.app-header {
-  text-align: center;
-  padding: var(--sp-3) var(--sp-4);
-  border-bottom: 1px solid var(--border);
-}
-.app-header .subtitle { font-size: var(--fs-s); color: var(--muted); margin-top: var(--sp-1); }
-.app-header > p { max-width: 40em; margin-left: auto; margin-right: auto; }
-
-/* レイアウト */
-.app-main { max-width: 680px; margin: 0 auto; padding: var(--sp-4); }
+/* 使い方（guide.html）の節 */
 .card { margin-bottom: var(--sp-4); }
 .card h2 { margin-bottom: var(--sp-3); }
-.lead-link { text-align: center; }
 
 /* 入力 */
 .field { margin-bottom: var(--sp-4); }
@@ -114,37 +104,18 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .faq dd { color: var(--muted); padding: var(--sp-1) 0 var(--sp-2) 1.2rem; border-bottom: 1px solid var(--border); }
 .small { font-size: var(--fs-s); color: var(--muted); margin-top: var(--sp-2); }
 
-/* フッター */
-.app-footer {
-  text-align: center;
-  padding: var(--sp-4);
-  font-size: var(--fs-s);
-  color: var(--muted);
-  border-top: 1px solid var(--border);
-  margin-top: var(--sp-2);
-}
-.footer-nav ul { list-style: none; display: flex; justify-content: center; flex-wrap: wrap; gap: var(--sp-2) 1.1rem; margin-bottom: var(--sp-2); }
-.footer-nav a { color: var(--muted); text-decoration: none; }   /* 短い名前（About）も押す所は 44px 四方（Q-447） */
-.footer-nav a:hover, .footer-nav a[aria-current="page"] { color: var(--accent); }
-
 /* ===== FILETIME 変換の部品 ===== */
 .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, "Noto Sans Mono", monospace; }
 .field input.wide, .field textarea { width: 100%; max-width: none; }
 .field textarea { line-height: 1.5; resize: vertical; }
 .field input[type="datetime-local"] { max-width: 100%; }
-.field-row { display: flex; flex-wrap: wrap; gap: 0 var(--sp-4); }
-.field-row .field { flex: 1 1 12rem; min-width: 0; }
-.field-row .field select { max-width: 100%; }
 .inline-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
 .examples { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin: 0 0 var(--sp-3); }
 .examples .small { margin: 0; }
 .result { border-top: 1px solid var(--border); padding-top: var(--sp-3); margin-top: 0; }
-.result .read { margin: 0 0 var(--sp-2); }
 #value::placeholder { font-size: var(--fs-s); }   /* 例の 1 行（属性の名前つき）が 390 幅で切れない大きさ */
-.example-mark { display: inline-block; margin-right: var(--sp-2); padding: 0 var(--sp-2); border: 1px solid var(--error); border-radius: var(--radius); font-weight: 700; line-height: 1.5; color: var(--error); }   /* 開いた時点に見せる例の印 */
+@media (max-width: 359px) { #value::placeholder { font-size: 12px; } }
 .error { color: var(--error); font-weight: 700; }
-.notice { margin-bottom: var(--sp-3); }
-.notice p + p { margin-top: var(--sp-1); }
 .result-table { width: 100%; border-collapse: collapse; font-size: var(--fs-s); }
 .result-table th, .result-table td { text-align: left; vertical-align: top; padding: var(--sp-2) var(--sp-1); border-bottom: 1px solid var(--border); }
 .result-table th { font-weight: 700; color: var(--muted); width: 38%; }
@@ -162,7 +133,14 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 .actions { margin-top: var(--sp-3); }
 .next { margin-top: var(--sp-3); }
-.msg { min-height: 1.2em; text-align: center; }
+.v3-after .msg:empty { display: none; }
+.v3-after .msg { margin-top: var(--sp-3); }
+.v3-after .v3-opts { margin-top: 28px; }
+.nb { white-space: nowrap; }
+html .v3-table .v3-opts .field :is(input, select) { max-width: 24rem; font-size: 17px; }
+.v3-opts .field + .btn { margin-top: 12px; }
+.v3-opts .field .hint { margin-top: 6px; }
+.v3-opts .bulk-table :is(th, td) { overflow-wrap: break-word; }
 .table-wrap { overflow-x: auto; margin-top: var(--sp-2); }
 .bulk-table { border-collapse: collapse; font-size: var(--fs-s); min-width: 100%; }
 .bulk-table th, .bulk-table td { border: 1px solid var(--border); padding: var(--sp-1) var(--sp-2); text-align: left; vertical-align: top; }
@@ -171,7 +149,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .bulk-table.named td:nth-child(6), .bulk-table td.name { white-space: nowrap; }   /* 名前の列があると UTC・選んだタイムゾーンは 5・6 列目 */
 .bulk-table td:last-child { min-width: 16em; }
 .bulk-table td.num { font-family: ui-monospace, "Cascadia Mono", Consolas, "Noto Sans Mono", monospace; white-space: nowrap; }
-.lang-switch { font-size: var(--fs-s); margin-top: var(--sp-1); }
 .content code { font-family: ui-monospace, "Cascadia Mono", Consolas, "Noto Sans Mono", monospace; font-size: 0.85em; overflow-wrap: anywhere; }
 .content table { border-collapse: collapse; font-size: var(--fs-s); margin: var(--sp-1) 0; width: 100%; }
 .content th, .content td { border: 1px solid var(--border); padding: var(--sp-1) var(--sp-2); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
@@ -182,28 +159,92 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .content details summary { color: var(--accent); }
 .content details[open] summary { margin-bottom: var(--sp-2); }
 
-/* ===========================
-   画面の骨組み（yorozu-plans の docs/SCREEN.md 1.1。yorozu-template の style.css の部品）
-   値を入れる欄 → 結果（空のときは例）→ くわしく入れる（details.opt）、印刷で広告を消す
-   =========================== */
-.result .empty { color: var(--muted); margin: 0; }
-details.card.opt { padding: 0 var(--sp-4); margin-bottom: var(--sp-3); }
-details.card.opt > summary { min-height: var(--tap); padding: var(--sp-3) 0; color: var(--accent); }
-details.card.opt[open] { padding-bottom: var(--sp-4); }
-details.card.opt[open] > summary { border-bottom: 1px solid var(--border); margin-bottom: var(--sp-4); }
-.opt-state { color: var(--text); font-weight: 400; overflow-wrap: anywhere; }
-.opts { margin-bottom: var(--sp-4); }
-
+/* 印刷 */
 @media print {
   /* 印刷では折りたたみの中も出す */
   main details::details-content { content-visibility: visible; display: block; }
 }
 
 /* この道具について（結果の後ろの折りたたみ。使い方ページの要約。AdSense 審査 2026-10-04） */
-details.card.opt.about-tool > summary { white-space: normal; }   /* 長い summary を折り返す */
 details.about-tool h3 { margin: var(--sp-4) 0 var(--sp-1); }
 details.about-tool p, details.about-tool li { line-height: 1.75; }
 details.about-tool ul { padding-left: 1.2rem; margin: var(--sp-1) 0 var(--sp-2); }
 
 /* 出典の一覧の 1 つだけ置くリンクと、使い方へのリンクだけの行も押せる高さに（読み物の型の 44px。7.144 の最初の便・Q-548） */
 li > a:only-child, p.link-row > a:only-child { display: inline-flex; align-items: center; min-height: var(--tap); }
+
+/* ===========================
+   表が答えになる画面（main.v3-table。yorozu-plans QUEUE Q-2528・D2191。infra-calc の style.css と同じ部品。日英の index.html）
+   入れる欄 → 面（いちばん聞かれる 1 行を大きく、主のボタン 1 つ、その下に項目と値の表）→ 説明。961px 以上は、面の左に 1 行、右に表
+   =========================== */
+.v3-ask { padding: 20px var(--gut) 16px; }
+html .v3-table h1 { font-size: 22px; line-height: 1.4; margin-bottom: 16px; }
+.v3-table h1 > span { display: inline-block; font-size: 15px; font-weight: 400; color: var(--muted); }
+.v3-table .field { margin: 0; min-width: 0; }
+html .v3-table .field :is(input, select) { width: 100%; max-width: none; height: 56px; font-size: 20px; font-weight: 700; }
+html .v3-table .v3-len select { font-size: 16px; }
+.v3-two { display: grid; gap: 12px; }
+.v3-ask .field-error { margin-top: 12px; }
+.v3-table > .v3-out { padding: 18px var(--gut) 12px; }
+.v3-lead1 { padding-bottom: 18px; }
+.v3-lead1 .btn-primary { display: block; width: 100%; min-height: 52px; font-size: 18px; background: #ffffff; border-color: #ffffff; color: var(--field); }
+html .v3-lead1 .btn-primary:disabled { opacity: 1; background: none; border-color: rgb(255 255 255 / 20%); color: rgb(255 255 255 / 45%); }
+html .v3-out .v3-range { font-size: min(28px, 7.4vw); font-weight: 700; line-height: 1.35; margin: 4px 0 16px; overflow-wrap: normal; word-break: keep-all; }
+/* 頭の 1 行（is-fit）: いちばん長いまとまり（--n 字）が 1 行に入る大きさにする */
+html .v3-out .v3-range.is-fit { font-size: clamp(15px, calc((100vw - 2 * var(--gut)) / (var(--n) * 0.67)), 28px); }
+.v3-range.is-fit > span { display: inline-block; max-width: 100%; white-space: normal; margin-right: 0.6em; }
+.v3-range.is-fit > span:last-child { margin-right: 0; }
+@media (max-width: 374.98px) { .v3-pair:not(.is-wide):not(:has(button)) { padding-bottom: 10px; } }
+@media (max-width: 359px) { html .v3-pair.is-wide .mono.v3-val { font-size: 15px; } }
+.example-mark { display: inline-block; border: 1px solid #ffffff; border-radius: 4px; padding: 0 6px; margin-right: 8px; font-size: 15px; line-height: 1.5; }   /* 欄が空の間に見せる例の印 */
+.v3-table .v3-sub { font-size: 17px; margin: -10px 0 16px; }
+.v3-table .notice { margin: 16px 0 0; padding: 0; border: 0; background: none; }
+.v3-table .notice p { font-size: 16px; line-height: 1.65; }
+.v3-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; min-height: 48px; border-top: 1px solid rgb(255 255 255 / 40%); }
+html .v3-out .v3-pair dt { font-size: 16px; line-height: 1.35; padding: 4px 0; word-break: keep-all; overflow-wrap: normal; }
+.v3-pair dd { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.v3-val { font-size: 17px; font-weight: 700; color: #ffffff; text-align: right; }
+.v3-val:not(.mono) { font-size: 16px; }
+.v3-val > span { display: inline-block; }
+.v3-val > span:not(:last-child) { margin-right: 0.6em; }
+.v3-pair.is-wide { position: relative; grid-template-columns: minmax(0, 1fr); padding-bottom: 10px; }
+html .v3-out .v3-pair.is-wide dt { padding-top: 10px; padding-right: 52px; }
+.v3-pair.is-wide .v3-copy { position: absolute; top: 2px; right: 0; }   /* 長い値が折れないように、ボタンは名の行の右端 */
+.v3-pair.is-wide dd { justify-content: flex-start; }
+.v3-pair.is-wide .v3-val { text-align: left; }
+/* 項目の名と値が 1 行に入らない幅は、2 段に */
+@media (max-width: 374.98px) { .v3-pair { grid-template-columns: minmax(0, 1fr); } html .v3-out .v3-pair dt { padding-top: 10px; } .v3-pair dd { justify-content: space-between; } }
+.v3-copy { flex: none; width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: #ffffff; cursor: pointer; display: grid; place-items: center; }
+.v3-copy svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; }
+.v3-copy :is(.i-done, .i-fail), .v3-copy:is(.is-done, .is-fail) .i-copy { display: none; }
+.v3-copy.is-done .i-done, .v3-copy.is-fail .i-fail { display: inline; stroke-width: 3; }
+html .v3-copy:disabled { opacity: 1; color: rgb(255 255 255 / 30%); cursor: default; }
+.v3-after { padding: 20px var(--gut) 40px; }
+.v3-after h3 { margin: 16px 0 4px; }
+.v3-after :is(p, li) { max-width: 40em; }
+.v3-after ul { padding-left: 1.3em; }
+@media screen and (prefers-color-scheme: dark) { html:not([data-field]):has(.v3-table) { --field: #323d45; } }   /* 墨の面が、ページの地に溶けない色（出力を作る画面と同じ） */
+@media (min-width: 600px) { .v3-two { grid-template-columns: minmax(0, 1fr) minmax(0, 17em); max-width: 860px; } }
+@media screen and (min-width: 961px) {
+  html .v3-table h1 { font-size: 24px; }
+  .v3-table > .v3-out { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); column-gap: clamp(20px, 4vw, 64px); padding: 28px var(--gut) 28px; }
+  html .v3-out .v3-range { font-size: clamp(34px, 3.4vw, 46px); margin: 8px 0 24px; }
+  html .v3-out .v3-range.is-fit { font-size: clamp(18px, calc((46vw - 1.5 * var(--gut)) / (var(--n) * 0.67)), 42px); }
+  .v3-lead1 .btn-primary { width: 240px; min-height: 60px; font-size: 20px; }
+  .v3-val { font-size: 18px; }
+  .v3-list > :first-child { border-top: 0; }
+}
+@media print {
+  .v3-copy, .v3-lead1 .btn-primary { display: none !important; }
+  .v3-pair { border-color: #cfd5da; min-height: 0; padding: 3pt 0; }
+  .v3-table .v3-val { color: #14181b; }
+  .v3-table .example-mark { border-color: #14181b; }
+  html .v3-out .v3-range { margin-bottom: 0; }
+  .v3-table > :is(.v3-ask, .v3-out, .v3-after) { padding-left: 0; padding-right: 0; }
+  .v3-table > .v3-ask { padding-top: 0; }
+  .v3-table > .v3-out { break-inside: auto; }
+  .v3-pair { break-inside: avoid; }
+  .v3-table .v3-sub { margin: 0; }
+  /* 刷るのは結果だけ: 押す物・設定・開いていない畳みは出さない */
+  .no-print, .v3-after :is(.examples, .actions, .next, .msg, button, .hint), #opt-mode, #opt-tz, #opt-age, .v3-opt:not([open]) { display: none !important; }
+}
