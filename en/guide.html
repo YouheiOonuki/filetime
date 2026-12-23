@@ -82,20 +82,22 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>FILETIME &amp; LDAP timestamps: guide and FAQ</h1>
-    <p class="subtitle">How to read the 18-digit values, the special values, and where each answer comes from</p>
-    <p class="lang-switch"><a href="../guide.html" hreflang="ja" lang="ja">日本語</a></p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../en/">yorozu-craft</a>
+    <a class="v3-lang" href="../guide.html" lang="ja" hreflang="ja">日本語</a>
   </header>
 
-  <main class="app-main">
+  <main class="v3-read">
 
-    <p class="card lead-link"><a href="./">▶ Open the FILETIME &amp; LDAP Timestamp Converter</a></p>
+    <h1>FILETIME &amp; LDAP timestamps: guide and FAQ</h1>
+    <p class="card"><a href="./">Open the FILETIME &amp; LDAP Timestamp Converter</a></p>
 
     <p class="small">This page covers how to use the converter, what the special values mean, and five common questions. Every answer links to Microsoft documentation.</p>
+    <p class="subtitle"><a href="#howto">How to read the 18-digit values</a>, <a href="#special">the special values</a>, and <a href="#basis">where each answer comes from</a></p>
 
     <article class="card content" id="howto">
       <h2>How to use it</h2>
@@ -108,15 +110,15 @@
       <p>If the pasted list has names, a Name column appears on the left of the table.</p>
       <details>
         <summary>Accepted formats</summary>
-        <table>
+        <table class="stack">
           <thead><tr><th>Format</th><th>Example</th><th>What it is</th></tr></thead>
           <tbody>
-            <tr><td>FILETIME (LDAP Integer8)</td><td><code>134347122000000000</code></td><td>100 ns intervals since 1601-01-01 00:00 UTC: pwdLastSet, lastLogon, lastLogonTimestamp, accountExpires, badPasswordTime, lockoutTime</td></tr>
-            <tr><td>Hex</td><td><code>0x01DD2D4D7C4C8000</code></td><td>64-bit value; top bit set means negative (two's complement)</td></tr>
-            <tr><td>Interval (negative)</td><td><code>-36288000000000</code></td><td>maxPwdAge, minPwdAge, lockoutDuration, lockOutObservationWindow; this one is 42 days</td></tr>
-            <tr><td>Generalized time</td><td><code>20260924083000.0Z</code></td><td>whenCreated, whenChanged; Z means UTC</td></tr>
-            <tr><td>Unix seconds / ms</td><td><code>1758702600</code></td><td>Since 1970-01-01 UTC (10 or 13 digits)</td></tr>
-            <tr><td>.NET DateTime.Ticks</td><td><code>639000000000000000</code></td><td>100 ns since 0001-01-01; offset from FILETIME 504911232000000000</td></tr>
+            <tr><td>FILETIME (LDAP Integer8)</td><td data-l="Example"><code>134347122000000000</code></td><td data-l="What it is">100 ns intervals since 1601-01-01 00:00 UTC: pwdLastSet, lastLogon, lastLogonTimestamp, accountExpires, badPasswordTime, lockoutTime</td></tr>
+            <tr><td>Hex</td><td data-l="Example"><code>0x01DD2D4D7C4C8000</code></td><td data-l="What it is">64-bit value; top bit set means negative (two's complement)</td></tr>
+            <tr><td>Interval (negative)</td><td data-l="Example"><code>-36288000000000</code></td><td data-l="What it is">maxPwdAge, minPwdAge, lockoutDuration, lockOutObservationWindow; this one is 42 days</td></tr>
+            <tr><td>Generalized time</td><td data-l="Example"><code>20260924083000.0Z</code></td><td data-l="What it is">whenCreated, whenChanged; Z means UTC</td></tr>
+            <tr><td>Unix seconds / ms</td><td data-l="Example"><code>1758702600</code></td><td data-l="What it is">Since 1970-01-01 UTC (10 or 13 digits)</td></tr>
+            <tr><td>.NET DateTime.Ticks</td><td data-l="Example"><code>639000000000000000</code></td><td data-l="What it is">100 ns since 0001-01-01; offset from FILETIME 504911232000000000</td></tr>
           </tbody>
         </table>
         <p>"Auto" reads up to 11 digits as Unix seconds (until the year 5138), 12–14 digits as Unix milliseconds and anything else as FILETIME. If a FILETIME would land after 2200, the .NET ticks reading is shown too.</p>
@@ -128,18 +130,18 @@
       <p>accountExpires 0 or 9223372036854775807 means never expires. pwdLastSet 0 means the user must change the password at next logon. Negative values such as maxPwdAge are intervals, not dates.</p>
       <details>
         <summary>All special values</summary>
-        <table>
+        <table class="stack">
           <thead><tr><th>Attribute</th><th>Value</th><th>Meaning</th></tr></thead>
           <tbody>
-            <tr><td>accountExpires</td><td><code>9223372036854775807</code> (0x7FFFFFFFFFFFFFFF)</td><td>Never; default for a new account</td></tr>
-            <tr><td>accountExpires</td><td><code>0</code></td><td>Never; set when an end date is removed</td></tr>
-            <tr><td>pwdLastSet</td><td><code>0</code></td><td>Must change password at next logon (unless Password never expires)</td></tr>
-            <tr><td>pwdLastSet</td><td><code>-1</code> (write only)</td><td>Clears "must change password at next logon"</td></tr>
-            <tr><td>lastLogon, lastLogonTimestamp</td><td><code>0</code></td><td>No record</td></tr>
-            <tr><td>lockoutTime</td><td><code>0</code></td><td>Not locked out</td></tr>
-            <tr><td>msDS-UserPasswordExpiryTimeComputed</td><td><code>9223372036854775807</code></td><td>Password never expires (flag set, smart card required, computer or trust account, or unlimited maximum age)</td></tr>
-            <tr><td>msDS-UserPasswordExpiryTimeComputed</td><td><code>0</code></td><td>pwdLastSet is 0 or not set</td></tr>
-            <tr><td>maxPwdAge</td><td><code>-9223372036854775808</code> (0x8000000000000000)</td><td>Unlimited maximum password age</td></tr>
+            <tr><td>accountExpires</td><td data-l="Value"><code>9223372036854775807</code> (0x7FFFFFFFFFFFFFFF)</td><td data-l="Meaning">Never; default for a new account</td></tr>
+            <tr><td>accountExpires</td><td data-l="Value"><code>0</code></td><td data-l="Meaning">Never; set when an end date is removed</td></tr>
+            <tr><td>pwdLastSet</td><td data-l="Value"><code>0</code></td><td data-l="Meaning">Must change password at next logon (unless Password never expires)</td></tr>
+            <tr><td>pwdLastSet</td><td data-l="Value"><code>-1</code> (write only)</td><td data-l="Meaning">Clears "must change password at next logon"</td></tr>
+            <tr><td>lastLogon, lastLogonTimestamp</td><td data-l="Value"><code>0</code></td><td data-l="Meaning">No record</td></tr>
+            <tr><td>lockoutTime</td><td data-l="Value"><code>0</code></td><td data-l="Meaning">Not locked out</td></tr>
+            <tr><td>msDS-UserPasswordExpiryTimeComputed</td><td data-l="Value"><code>9223372036854775807</code></td><td data-l="Meaning">Password never expires (flag set, smart card required, computer or trust account, or unlimited maximum age)</td></tr>
+            <tr><td>msDS-UserPasswordExpiryTimeComputed</td><td data-l="Value"><code>0</code></td><td data-l="Meaning">pwdLastSet is 0 or not set</td></tr>
+            <tr><td>maxPwdAge</td><td data-l="Value"><code>-9223372036854775808</code> (0x8000000000000000)</td><td data-l="Meaning">Unlimited maximum password age</td></tr>
           </tbody>
         </table>
         <p>msDS-UserPasswordExpiryTimeComputed holds the actual password expiry, including fine-grained password policies. lastLogon is stored per domain controller and is not replicated.</p>
@@ -205,7 +207,7 @@
     <p class="small translation-note">This is an English translation of the <a href="../guide.html" hreflang="ja">Japanese page</a>. If the two differ, the Japanese version prevails.</p>
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="Footer">
       <ul>
         <li><a href="../../en/">yorozu-craft</a></li>

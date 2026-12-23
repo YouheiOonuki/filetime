@@ -1,5 +1,5 @@
 'use strict';
-// 型 A: <main> の最初の段落は答えの文。今の最初の段落（「▶ …」のリンク）は字を変えずにその後ろ。
+// 型 A: <main> の最初の段落は答えの文。今の最初の段落（「…」のリンク）は字を変えずにその後ろ。
 // 足した回: yorozu-plans D976・Q-1192
 // title・description・h1 は変えない（このテストは見ない。字は行のまま）
 const test = require('node:test');
@@ -16,7 +16,7 @@ const firstP = html => {
 const PAGES = [
   ['guide.html',
     'pwdLastSet や lastLogonTimestamp の 18 桁の数は、1601 年 1 月 1 日（UTC）からの 100 ナノ秒単位の数です。',
-    '<a href="./">▶ FILETIME・LDAP タイムスタンプ変換を使う</a>'],
+    '<a href="./">FILETIME・LDAP タイムスタンプ変換を使う</a>'],
 ];
 
 for (const [file, answer, link] of PAGES) {
