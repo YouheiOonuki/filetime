@@ -22,7 +22,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
@@ -46,47 +46,26 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>FILETIME &amp; LDAP Timestamp Converter</h1>
-    <p class="subtitle">Turn 18-digit AD timestamps into dates and back. Your values never leave this browser.</p>
-    <p class="lang-switch"><a href="../" hreflang="ja" lang="ja">日本語</a></p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../en/">yorozu-craft</a>
+    <a class="v3-lang" href="../" lang="ja" hreflang="ja">日本語</a>
   </header>
 
-  <main class="app-main">
+  <main class="v3-table">
 
-    <!-- 画面の骨組み「入力 → 結果」（yorozu-plans の docs/SCREEN.md 1.1）。値を入れる欄 → 結果（空のときは例）→ くわしく入れる -->
-    <section class="card" aria-labelledby="h-single">
-      <h2 id="h-single">Timestamp → date</h2>
-      <div class="field">
-        <label for="value">Value (18-digit number, hex, or a whole line such as "pwdLastSet : 134…"). Commas, spaces and 0x hex are fine.</label>
-        <input type="text" id="value" class="wide mono" inputmode="text" autocomplete="off" spellcheck="false" placeholder="e.g. pwdLastSet: 134347122000000000">
-      </div>
-      <div class="examples" role="group" aria-label="Examples">
-        <span class="small">Examples:</span>
-        <button type="button" class="chip" data-example="pwdLastSet : 134347122000000000">pwdLastSet</button>
-        <button type="button" class="chip" data-example="lastLogonTimestamp : 134340000000000000">lastLogonTimestamp</button>
-        <button type="button" class="chip" data-example="accountExpires : 9223372036854775807">accountExpires never</button>
-        <button type="button" class="chip" data-example="pwdLastSet : 0">pwdLastSet 0</button>
-        <button type="button" class="chip" data-example="maxPwdAge : -36288000000000">maxPwdAge</button>
-        <button type="button" class="chip" data-example="whenCreated : 20260924083000.0Z">whenCreated</button>
-      </div>
-      <div class="field-row">
+    <!-- 表が答えになる画面（yorozu-plans の docs/DESIGN.md 4.2）。欄 → 面（頭の 1 行・主のボタン・表。欄が空の間は例）→ コマンド・リンク → くわしく入れる -->
+    <div class="v3-ask">
+      <h1>FILETIME &amp; LDAP Timestamp Converter</h1>
+      <div class="v3-two">
         <div class="field">
-          <label for="mode">Value type</label>
-          <select id="mode">
-            <option value="auto">Auto (18 digits = FILETIME)</option>
-            <option value="filetime">FILETIME / LDAP (100 ns since 1601)</option>
-            <option value="unix">Unix seconds</option>
-            <option value="unixms">Unix milliseconds</option>
-            <option value="dotnet">.NET DateTime.Ticks</option>
-            <option value="gentime">Generalized time (20260924083000.0Z)</option>
-            <option value="datetime">Date and time (2026-09-24 08:30)</option>
-          </select>
+          <label for="value">Value or &quot;attribute : value&quot; line</label>
+          <input type="text" id="value" class="mono" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. pwdLastSet: 134347122000000000" aria-describedby="value-err">
         </div>
-        <div class="field">
+        <div class="field v3-len">
           <label for="attr">Attribute</label>
           <select id="attr">
             <option value="">From the line / none</option>
@@ -104,28 +83,59 @@
           </select>
         </div>
       </div>
-      <div id="result" class="result" aria-live="polite"><p class="empty">—</p></div>
-    </section>
+      <p class="field-error" id="value-err" role="alert" hidden></p>
+    </div>
+
+    <section class="v3-out" id="result" aria-label="Result" aria-live="polite"></section>
+    <p class="visually-hidden" id="copied" aria-live="polite"></p>
+
+    <div class="v3-after">
+      <div class="examples" role="group" aria-label="Examples">
+        <span class="small">Examples:</span>
+        <button type="button" class="chip" data-example="pwdLastSet : 134347122000000000">pwdLastSet</button>
+        <button type="button" class="chip" data-example="lastLogonTimestamp : 134340000000000000">lastLogonTimestamp</button>
+        <button type="button" class="chip" data-example="accountExpires : 9223372036854775807">accountExpires never</button>
+        <button type="button" class="chip" data-example="pwdLastSet : 0">pwdLastSet 0</button>
+        <button type="button" class="chip" data-example="maxPwdAge : -36288000000000">maxPwdAge</button>
+        <button type="button" class="chip" data-example="whenCreated : 20260924083000.0Z">whenCreated</button>
+      </div>
+    <div id="more"></div>
+    <p id="msg" class="msg" role="status" aria-live="polite"></p>
 
     <!-- くわしく入れる（SCREEN.md 1.1 の 4）: タイムゾーン・パスワードの最大有効期間、日時 → 数値、まとめて変換。summary に今の状態（main.js の updateSummaries） -->
-    <div class="opts">
-      <details class="card opt" id="opt-tz">
-        <summary>Time zone to show: <span class="opt-state"></span></summary>
+    <div class="v3-opts">
+      <details class="v3-opt" id="opt-mode">
+        <summary>Value type<span class="opt-state"></span></summary>
         <div class="field">
-          <label for="tz">Time zone to show</label>
+          <label for="mode" class="visually-hidden">Value type</label>
+          <select id="mode">
+            <option value="auto">Auto (18 digits = FILETIME)</option>
+            <option value="filetime">FILETIME / LDAP (100 ns since 1601)</option>
+            <option value="unix">Unix seconds</option>
+            <option value="unixms">Unix milliseconds</option>
+            <option value="dotnet">.NET DateTime.Ticks</option>
+            <option value="gentime">Generalized time (20260924083000.0Z)</option>
+            <option value="datetime">Date and time (2026-09-24 08:30)</option>
+          </select>
+        </div>
+      </details>
+      <details class="v3-opt" id="opt-tz">
+        <summary>Time zone to show<span class="opt-state"></span></summary>
+        <div class="field">
+          <label for="tz" class="visually-hidden">Time zone to show</label>
           <select id="tz"></select>
         </div>
         <button type="button" class="btn" data-reset-storage="filetime_">Delete everything saved (reset)</button>
       </details>
-      <details class="card opt" id="opt-age">
-        <summary>Maximum password age in days: <span class="opt-state"></span></summary>
+      <details class="v3-opt" id="opt-age">
+        <summary>Maximum password age in days<span class="opt-state"></span></summary>
         <div class="field">
-          <label for="max-age">Maximum password age in days (shows the expiry for pwdLastSet)</label>
+          <label for="max-age" class="visually-hidden">Maximum password age in days (shows the expiry for pwdLastSet)</label>
           <input type="number" id="max-age" min="0" max="999" step="1" value="42" inputmode="numeric">
           <p class="hint">Shows the pwdLastSet expiry. The domain default is 42 days.</p>
         </div>
       </details>
-      <details class="card opt" id="opt-reverse">
+      <details class="v3-opt" id="opt-reverse">
         <summary id="h-reverse">Date → timestamp</summary>
         <div class="field">
           <label for="dt">Date and time (in the time zone selected above)</label>
@@ -137,7 +147,7 @@
         </div>
         <div id="reverse-result" class="result" aria-live="polite"></div>
       </details>
-      <details class="card opt" id="opt-bulk">
+      <details class="v3-opt" id="opt-bulk">
         <summary id="h-bulk">Bulk convert (paste)</summary>
         <div class="field">
           <label for="bulk">Get-ADUser, ldifde or csvde output</label>
@@ -149,14 +159,13 @@
       </details>
     </div>
 
-    <p id="msg" class="small msg" role="status" aria-live="polite"></p>
-
-    <p class="small link-row"><a href="./guide.html">Guide and FAQ</a></p>
+    <p class="small link-row no-print"><a href="./guide.html">Guide and FAQ</a></p>
 
     <p class="small translation-note">This is an English translation of the <a href="../" hreflang="ja">Japanese page</a>. If the two differ, the Japanese version prevails.</p>
+    </div>
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="Footer">
       <ul>
         <li><a href="../../en/">yorozu-craft</a></li>
@@ -169,6 +178,7 @@
     <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
   </footer>
 
+  <script src="../screen-v3.js"></script>
   <script src="../used.js"></script>
   <script src="../calc.js"></script>
   <script src="../screen.js"></script>
