@@ -43,7 +43,7 @@ function open(lang, { now = '2026-12-22T00:00:00Z', hash = '' } = {}) {
   vm.runInContext(read('calc.js'), ctx);
   if (!window.Calc) window.Calc = ctx.Calc;
   vm.runInContext(read('main.js'), ctx);
-  return { $, chips, store, copied, urls, used: () => used, out: () => $('result').innerHTML, live: () => $('result').ariaLive,
+  return { $, chips, store, copied, urls, used: () => used, out: () => $('result').innerHTML, more: () => $('more').innerHTML, err: () => ($('value-err').hidden ? '' : $('value-err').textContent), live: () => $('result').ariaLive,
     type(v) { $('value').value = v; $('value').fire('input'); } };
 }
 
@@ -57,7 +57,8 @@ for (const lang of ['ja', 'en']) {
     assert.ok(p.out().includes(UTC));
     assert.match(p.out(), /class="notice"/);
     assert.equal(p.live(), 'off');
-    assert.doesNotMatch(p.out(), /<button/);
+    assert.deepEqual((p.out() + p.more()).match(/<button[^>]*>/g), ['<button type="button" class="btn-primary" disabled>']);   // 押せるボタンは無い
+    assert.doesNotMatch(p.out(), /data-copy/);
     p.$('tz').value = 'UTC'; p.$('tz').fire('change');
     assert.deepEqual([p.$('value').value, p.copied, p.urls, p.used(), p.store], ['', [], [], 0, { filetime_tz: '"UTC"' }]);
   });
@@ -65,7 +66,8 @@ for (const lang of ['ja', 'en']) {
   test(`${lang}: 例の結果は、同じ行を貼った時の結果と、印とボタンのほかは同じ`, () => {
     const p = open(lang), ex = p.out();
     p.type(EXAMPLE);
-    assert.equal(ex.replace(MARK[lang], ''), p.out().replace(/<p class="actions">.*?<\/p>| <button .*?<\/button>/g, ''));
+    const bare = (h) => h.replace(MARK[lang], '').replace(/<button .*?<\/button>/g, '');
+    assert.equal(bare(ex), bare(p.out()));
   });
 
   test(`${lang}: 自分の値を貼るとすぐ替わり、空に戻すと例に戻る`, () => {
@@ -74,15 +76,17 @@ for (const lang of ['ja', 'en']) {
     assert.ok(!p.out().includes(MARK[lang]) && !p.out().includes(UTC));
     assert.ok(p.out().includes('2025-08-18 14:13:20'));
     assert.equal(p.live(), 'polite');
-    assert.match(p.out(), /<button [^>]*id="share"/);
-    assert.match(p.out(), /<button [^>]*class="copy"/);
+    assert.match(p.more(), /<button [^>]*id="share"/);
+    assert.match(p.out(), /<button [^>]*class="v3-copy"/);
     assert.equal(p.used(), 1);
     p.type(' ');
     assert.equal(p.out(), ex);
     p.type('abc');
-    assert.match(p.out(), /class="error"/);
+    assert.ok(p.err());
+    assert.doesNotMatch(p.out(), /data-copy|example-mark/);
     p.type('');
     assert.equal(p.out(), ex);
+    assert.equal(p.err(), '');
   });
 
   test(`${lang}: 種類・属性を選んでいても、空の間の例は変わらない。共有リンクと例のボタンは本人の値として出る`, () => {
@@ -102,5 +106,51 @@ for (const lang of ['ja', 'en']) {
       assert.ok(h.includes(MARK[lang]) && h.includes(UTC), now);
     }
     assert.notEqual(open(lang).out(), open(lang, { now: '2040-01-01T00:00:00Z' }).out());
+  });
+}
+
+// 面の頭の 1 行（Q-2598）: 日時は選んだタイムゾーンで秒まで、無期限・0・期間は語で。主のボタンは見えている 1 行を写す
+const text = (h) => h.match(/class="v3-range is-fit"[^>]*>(.*?)<\/p>/)[1].replace(/<[^>]+>/g, '').trim();
+const LEAD = [
+  ['pwdLastSet : 134347122000000000', '2026年9月24日 17:30:00', 'September 24, 2026 04:30:00'],
+  ['accountExpires : 9223372036854775807', '無期限', 'Never expires'],
+  ['accountExpires : 0', '無期限', 'Never expires'],
+  ['pwdLastSet : 0', '次回ログオン時に変更', 'Must change at next logon'],
+  ['pwdLastSet : -1', '変更は不要', 'No change required'],
+  ['lockoutTime : 0', 'ロックアウトなし', 'Not locked out'],
+  ['lastLogon : 0', '記録なし', 'No record'],
+  ['0', '未設定（0）', 'Not set (0)'],
+  ['msDS-UserPasswordExpiryTimeComputed : 0', '要変更か未設定', 'Must change or not set'],
+  ['msDS-UserPasswordExpiryTimeComputed : 9223372036854775807', '無期限', 'Never expires'],
+  ['9223372036854775807', '最大値', 'Maximum value'],
+  ['maxPwdAge : -9223372036854775808', '無期限', 'Unlimited'],
+  ['-9223372036854775808', '最小値', 'Minimum value'],
+  ['lockoutDuration : 0', 'なし（0）', 'None (0)'],
+  ['maxPwdAge : -36288000000000', '42 日', '42 days'],
+  ['lockoutDuration : -18000000000', '30 分', '30 minutes'],
+  ['lockoutDuration : -936000000000', '1 日 2 時間', '1 day 2 hours'],
+  ['1790238600', '2026年9月24日 17:30:00', 'September 24, 2026 04:30:00'],
+];
+for (const [i, lang] of ['ja', 'en'].entries()) {
+  test(`${lang}: 頭の 1 行（日時・無期限・0・期間）と、主のボタンが写す字`, () => {
+    const p = open(lang);
+    for (const row of LEAD) {
+      p.type(row[0]);
+      assert.equal(text(p.out()), row[i + 1], row[0]);
+      const copy = p.out().match(/class="btn-primary" data-copy="([^"]*)"/)[1];
+      assert.ok(copy.startsWith(row[i + 1]), copy);
+      assert.equal((p.out().match(/btn-primary/g) || []).length, 1);
+    }
+    p.type('<img src=x> : 134347122000000000');
+    assert.doesNotMatch(p.out() + p.more(), /<img/);
+  });
+
+  test(`${lang}: 表が答えになる画面の形: 欄 → 面 → 下の部品の順、皮は style.css の後`, () => {
+    const h = read(PAGES[lang]);
+    const at = ['<main class="v3-table">', '<h1>', 'id="value"', 'id="attr"', 'id="result"', 'id="more"', 'id="opt-mode"', 'id="opt-tz"', 'id="opt-bulk"', 'guide.html"', '</main>'].map((s) => h.indexOf(s, h.indexOf('<main')));
+    assert.ok(at.every((n) => n > 0), String(at));
+    assert.deepEqual([...at].sort((a, b) => a - b), at);
+    assert.ok(h.indexOf('skin-v3.css') > h.indexOf('style.css"'));
+    assert.doesNotMatch(h, /app-header|app-main|app-footer|class="card/);
   });
 }

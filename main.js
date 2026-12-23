@@ -30,9 +30,12 @@
       duration: '期間', durationDays: '日数', totalMinutes: '分に直すと',
       daysAgo: '{n} 日前', daysLater: '{n} 日後', days: '{n} 日', minutes: '{n} 分',
       tooFar: '（9999 年より後は表せません）',
-      read: { filetime: 'FILETIME（LDAP の Integer8）として読みました', unix: 'Unix 秒として読みました', unixms: 'Unix ミリ秒として読みました', dotnet: '.NET DateTime.Ticks として読みました', gentime: '一般化時刻として読みました', datetime: '日時として読みました' },
-      attrPrefix: '属性: ', example: '例',
-      dotnetHint: 'もし .NET の DateTime.Ticks なら: {d} UTC（上の「数値の種類」で切り替えられます）',
+      type: '数値の種類', source: { filetime: 'FILETIME（LDAP の Integer8）', unix: 'Unix 秒', unixms: 'Unix ミリ秒', dotnet: '.NET DateTime.Ticks', gentime: '一般化時刻', datetime: '日時' },
+      // 面の頭の 1 行を語で出す値（calc.js の interpret の notes ごと）
+      lead: { accountExpiresNever: '無期限', pwdExpiryNever: '無期限', maxValue: '最大値', pwdLastSetZero: '次回ログオン時に変更', accountExpiresZero: '無期限', lockoutTimeZero: 'ロックアウトなし', neverRecorded: '記録なし', pwdExpiryZero: '要変更か未設定', intervalZero: 'なし（0）', zeroGeneric: '未設定（0）', maxPwdAgeNever: '無期限', minValue: '最小値', pwdLastSetMinusOne: '変更は不要' },
+      unit: { days: ' 日', h: ' 時間', mi: ' 分', s: ' 秒' }, copy: 'コピーする', copyName: '{n}をコピー', cannot: 'コピーできません',
+      example: '例',
+      dotnetHint: 'もし .NET の DateTime.Ticks なら: {d} UTC（下の「数値の種類」で切り替えられます）',
       err: {
         empty: '数値を入れてください。', number: '数値として読めませんでした。10 進・16 進（0x…）・日時（2026-09-24 08:30）・一般化時刻（20260924083000.0Z）が使えます。',
         int64: '64 ビット符号付き整数の範囲（-9223372036854775808〜9223372036854775807）を超えています。桁が多すぎないか確かめてください。',
@@ -81,9 +84,11 @@
       duration: 'Duration', durationDays: 'Days', totalMinutes: 'In minutes',
       daysAgo: '{n} days ago', daysLater: 'in {n} days', days: '{n} days', minutes: '{n} minutes',
       tooFar: '(not representable after year 9999)',
-      read: { filetime: 'Read as FILETIME (LDAP Integer8)', unix: 'Read as Unix seconds', unixms: 'Read as Unix milliseconds', dotnet: 'Read as .NET DateTime.Ticks', gentime: 'Read as generalized time', datetime: 'Read as a date and time' },
-      attrPrefix: 'Attribute: ', example: 'Example',
-      dotnetHint: 'If this is a .NET DateTime.Ticks value: {d} UTC (switch "Value type" above).',
+      type: 'Value type', source: { filetime: 'FILETIME (LDAP Integer8)', unix: 'Unix seconds', unixms: 'Unix milliseconds', dotnet: '.NET DateTime.Ticks', gentime: 'Generalized time', datetime: 'Date and time' },
+      lead: { accountExpiresNever: 'Never expires', pwdExpiryNever: 'Never expires', maxValue: 'Maximum value', pwdLastSetZero: 'Must change at next logon', accountExpiresZero: 'Never expires', lockoutTimeZero: 'Not locked out', neverRecorded: 'No record', pwdExpiryZero: 'Must change or not set', intervalZero: 'None (0)', zeroGeneric: 'Not set (0)', maxPwdAgeNever: 'Unlimited', minValue: 'Minimum value', pwdLastSetMinusOne: 'No change required' },
+      unit: { days: [' day', ' days'], h: [' hour', ' hours'], mi: [' minute', ' minutes'], s: [' second', ' seconds'] }, copy: 'Copy', copyName: 'Copy {n}', cannot: 'Could not copy',
+      example: 'Example',
+      dotnetHint: 'If this is a .NET DateTime.Ticks value: {d} UTC (switch "Value type" below).',
       err: {
         empty: 'Enter a value.', number: 'Could not read that as a number. Use decimal, hex (0x…), a date (2026-09-24 08:30) or generalized time (20260924083000.0Z).',
         int64: 'Outside the signed 64-bit range (-9223372036854775808 to 9223372036854775807). Check for extra digits.',
@@ -154,7 +159,7 @@
 
   // 「くわしく入れる」の summary に今の状態（screen.js の detailsSummary。SCREEN.md 1.1 の 4）
   function updateSummaries() {
-    window.YorozuScreen.detailsSummary({ 'opt-tz': tz, 'opt-age': el.maxAge.value });
+    window.YorozuScreen.detailsSummary({ 'opt-tz': tz, 'opt-age': el.maxAge.value, 'opt-mode': (el.mode.options[el.mode.selectedIndex] || {}).text || '' });
   }
 
   function zoneText(ticks, zone) {
@@ -171,14 +176,49 @@
   // --- 数値 → 日時 ---
   var el = {
     input: $('value'), mode: $('mode'), attr: $('attr'), out: $('result'), maxAge: $('max-age'),
-    rin: $('dt'), rout: $('reverse-result'), bulk: $('bulk'), bout: $('bulk-result'), msg: $('msg')
+    err: $('value-err'), more: $('more'), copied: $('copied'), rin: $('dt'), rout: $('reverse-result'), bulk: $('bulk'), bout: $('bulk-result'), msg: $('msg')
   };
 
   // 開いた時点に見せる例。欄が空の間だけ、入力の代わりに読む（欄の値・保存・リンク・コピーには入れない）。index.html・en/index.html の placeholder と同じ行
   var EXAMPLE = 'pwdLastSet: 134347122000000000';
 
+  // --- 面（頭の 1 行・主のボタン・表） ---
+  var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-copy" d="M9 9h11v12H9zM5 15H4V3h11v2"/><path class="i-done" d="M5 13l5 5L20 7"/><path class="i-fail" d="M6 6l12 12M18 6L6 18"/></svg>';
+  // 値は字のまとまりごとの <span>。折れるのはまとまりの間だけ
+  function spans(parts) { return parts.map(function (p) { return '<span>' + esc(p) + '</span>'; }).join(''); }
+  // 表の 1 行。o: mono（等幅）、wide（値を名の下の段に）、copy（コピーする字。無ければボタンを出さない）
+  function pair(label, parts, o) {
+    return '<div class="v3-pair' + (o.wide ? ' is-wide' : '') + '"><dt>' + esc(label).replace(/（| \(/, function (m) { return '<wbr>' + m; }) + '</dt><dd><span class="' + (o.mono ? 'mono ' : '') + 'v3-val">' + spans(parts) + '</span>' +
+      (o.copy ? '<button type="button" class="v3-copy" data-copy="' + esc(o.copy) + '" aria-label="' + esc(fmt(T.copyName, { n: label })) + '">' + ICON + '</button>' : '') + '</dd></div>';
+  }
+  function lead(what, parts, sub, copy, notice) {
+    var n = parts.reduce(function (m, p) { return Math.max(m, p.replace(/[^\x00-\x7f]/g, 'xx').length); }, 1);   // いちばん長いまとまりの字の数（全角は 2）。字の大きさを決める（css の --n）
+    return '<div class="v3-lead1"><p class="v3-what">' + what + '</p><p class="v3-range is-fit" style="--n:' + n + '">' + spans(parts) + '</p>' +
+      (sub ? '<p class="v3-sub">' + esc(sub) + '</p>' : '') +
+      '<button type="button" class="btn-primary"' + (copy ? ' data-copy="' + esc(copy) + '"' : ' disabled') + '>' + esc(T.copy) + '</button>' + (notice || '') + '</div>';
+  }
+  // 日時の字「2026-09-24 08:30:00.0000000 (木) UTC+00:00」を、日時と「曜日・UTC との差」の 2 つのまとまりに
+  function dateParts(s) { var m = /^(\S+ \S+) (.*)$/.exec(s); return m ? [m[1] + ' ', m[2]] : [s]; }
+  // 頭の 1 行の日時（秒まで）: ja「2026年9月24日」「17:30:00」、en「September 24, 2026」「04:30:00」
+  function leadDate(ticks) {
+    var m = /^(\d+)-(\d+)-(\d+) ([\d:]+)/.exec(C.formatInZone(ticks, tz).text);
+    var date = LANG === 'ja' ? +m[1] + '年' + +m[2] + '月' + +m[3] + '日'
+      : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m[2] - 1] + ' ' + +m[3] + ', ' + +m[1];
+    return [date + ' ', m[4]];
+  }
+  // 頭の 1 行の期間: 0 でない単位だけ（「42 日」「30 分」「1 日 2 時間」）。1 秒より短い時は短い表記のまま
+  function leadDuration(ticks) {
+    var p = C.durationParts(ticks);
+    var list = ['days', 'h', 'mi', 's'].filter(function (k) { return Number(p[k]) > 0; }).map(function (k) {
+      var u = T.unit[k];
+      return Number(p[k]).toLocaleString(LANG) + (LANG === 'ja' ? u : u[Number(p[k]) === 1 ? 0 : 1]) + ' ';
+    });
+    return list.length ? list : [C.formatDuration(ticks).replace(/^-/, '')];
+  }
+
+  // 日時 → 数値の表の 1 行
   function row(label, value, copy) {
-    return '<tr><th scope="row">' + esc(label) + '</th><td><span class="v">' + esc(value) + '</span>' +
+    return '<tr><th scope="row">' + esc(label) + '</th><td><span class="v">' + esc(value).replace(/UTC[+-][\d:]+$/, '<span class="nb">$&</span>') + '</span>' +
       (copy ? ' <button type="button" class="copy" data-copy="' + esc(value) + '">' + (LANG === 'ja' ? 'コピー' : 'Copy') + '</button>' : '') + '</td></tr>';
   }
 
@@ -187,69 +227,83 @@
     var p = example ? C.parseSingle(EXAMPLE, 'auto', tz) : C.parseSingle(el.input.value, el.mode.value, tz);
     var attr = (!example && el.attr.value) || p.attr || '';
     el.out.ariaLive = example ? 'off' : 'polite';   // 例は読み上げない
-    if (!p.ok) { el.out.hidden = false; el.out.innerHTML = '<p class="error">' + esc(T.err[p.error] || T.err.number) + '</p>'; return; }
-    var html = '<p class="small read">' + (example ? '<span class="example-mark">' + esc(T.example) + '</span>' : '') + esc(T.read[p.source]) + (attr ? ' ・ ' + esc(T.attrPrefix + attr) : '') + '</p>';
-    var ticks = p.ticks;
+    el.err.hidden = p.ok;
+    el.err.textContent = p.ok ? '' : T.err[p.error] || T.err.number;
+    el.input.ariaInvalid = p.ok ? 'false' : 'true';
+    if (!p.ok) { el.out.innerHTML = lead(esc(T.source.datetime), ['—'], '', ''); el.more.innerHTML = ''; return; }
+    var ticks = p.ticks, key = attr.toLowerCase();
     var info = p.source === 'filetime' ? C.interpret(p.value, attr) : { kind: 'datetime', ticks: ticks, notes: [] };
     var noteVals = {};
-    if (info.kind === 'datetime' && attr.toLowerCase() === 'accountexpires') noteVals.aduc = C.aducEndOfDate(ticks, LOCAL_TZ);
-    if (info.kind === 'datetime' && attr.toLowerCase() === 'pwdlastset') noteVals.age = relText(ticks);
-    if (info.notes.length) {
-      html += '<div class="notice">' + info.notes.map(function (k) { return '<p>' + fmt(T.notes[k], noteVals) + '</p>'; }).join('') + '</div>';
+    if (info.kind === 'datetime' && key === 'accountexpires') noteVals.aduc = C.aducEndOfDate(ticks, LOCAL_TZ);
+    if (info.kind === 'datetime' && key === 'pwdlastset') noteVals.age = relText(ticks);
+    var notice = info.notes.length ? '<div class="notice">' + info.notes.map(function (k) { return '<p>' + fmt(T.notes[k], { age: noteVals.age, aduc: '<span class="nb">' + esc(noteVals.aduc) + '</span>' }) + '</p>'; }).join('') + '</div>' : '';
+    var top, sub = '', topCopy;
+    if (info.kind === 'datetime') {
+      var z = C.formatInZone(ticks, tz);
+      top = leadDate(ticks);
+      sub = LANG === 'ja' ? T.weekdays[z.weekday] + '曜日・' + tz + '（UTC' + z.offset + '）' : T.weekdays[z.weekday] + ', ' + tz + ' (UTC' + z.offset + ')';
+      topCopy = top.join('') + ' UTC' + z.offset;
+    } else {
+      top = info.kind === 'interval' ? leadDuration(ticks) : [T.lead[info.notes[0]]];
+      topCopy = top.join('').trim();
     }
-    html += '<table class="result-table"><tbody>';
+    var html = pair(T.type, [T.source[p.source]], { wide: true });
+    var date = function (label, zone) { var s = zoneText(ticks, zone); return pair(label, dateParts(s), { mono: true, wide: true, copy: s }); };
+    var num = function (label, s, wide) { return pair(label, [s], { mono: true, wide: wide, copy: s }); };
     if (info.kind === 'interval' || info.kind === 'mininterval' || info.kind === 'negative') {
       if (info.kind === 'interval') {
         var dp = C.durationParts(ticks);
-        html += row(T.duration, C.formatDuration(ticks).replace(/^-/, ''), false);
-        html += row(T.durationDays, fmt(T.days, { n: (Math.round(dp.totalDays * 10000) / 10000).toLocaleString(LANG) }), false);
-        html += row(T.totalMinutes, fmt(T.minutes, { n: (Math.round(dp.totalMinutes * 100) / 100).toLocaleString(LANG) }), false);
+        html += pair(T.duration, [C.formatDuration(ticks).replace(/^-/, '')], { mono: true });
+        html += pair(T.durationDays, [fmt(T.days, { n: (Math.round(dp.totalDays * 10000) / 10000).toLocaleString(LANG) })], {});
+        html += pair(T.totalMinutes, [fmt(T.minutes, { n: (Math.round(dp.totalMinutes * 100) / 100).toLocaleString(LANG) })], {});
       }
-      html += row(T.ftDec, String(p.value), true);
-      html += row(T.ftHex, C.toHex64(p.value), true);
+      html += num(T.ftDec, String(p.value), true);
+      html += num(T.ftHex, C.toHex64(p.value), true);
     } else {
-      html += row(T.utc, zoneText(ticks, 'UTC'), true);
-      html += row(T.local + par(LOCAL_TZ), zoneText(ticks, LOCAL_TZ), true);
-      html += row(T.zone + par(tz), zoneText(ticks, tz), true);
+      html += date(T.utc, 'UTC');
+      if (LOCAL_TZ !== tz) html += date(T.local + par(LOCAL_TZ), LOCAL_TZ);   // 同じタイムゾーンなら次の行と同じ字
+      html += date(T.zone + par(tz), tz);
       if (info.kind === 'datetime') {
-        html += row(T.iso, C.formatIso(ticks), true);
-        if (attr.toLowerCase() === 'accountexpires' && noteVals.aduc) html += row(T.aducRow, noteVals.aduc, false);
-        if (attr.toLowerCase() === 'pwdlastset') {
+        html += num(T.iso, C.formatIso(ticks), true);
+        if (key === 'accountexpires' && noteVals.aduc) html += pair(T.aducRow, [noteVals.aduc], { mono: true, wide: true });
+        if (key === 'pwdlastset') {
           var days = Number(el.maxAge.value);
           if (days > 0 && days <= 999) {
             var exp = C.addDays(ticks, days);
-            html += row(fmt(T.pwdExpiry, { d: days }), zoneText(exp, tz) + ' / ' + relText(exp), false);
+            html += pair(fmt(T.pwdExpiry, { d: days }), dateParts(zoneText(exp, tz)).concat(par(relText(exp))), { mono: true, wide: true });
           }
         }
-        html += row(T.rel, relText(ticks), false);
+        html += pair(T.rel, [relText(ticks)], {});
       }
-      html += row(T.ftDec, String(ticks) + (ticks >= 1000n ? '  (' + C.groupDigits(ticks) + ')' : ''), false);
-      html += row(T.ftHex, C.toHex64(ticks), true);
+      html += pair(T.ftDec, [String(ticks) + ' '].concat(ticks >= 1000n ? ['(' + C.groupDigits(ticks) + ')'] : []), { mono: true, wide: true, copy: String(ticks) });
+      html += num(T.ftHex, C.toHex64(ticks), true);
       if (info.kind === 'datetime') {
-        html += row(T.unix, String(C.ticksToUnixSeconds(ticks)), true);
-        html += row(T.unixms, String(C.ticksToUnixMs(ticks)), true);
-        html += row(T.dotnet, String(C.ticksToDotnet(ticks)), true);
+        html += num(T.unix, String(C.ticksToUnixSeconds(ticks)));
+        html += num(T.unixms, String(C.ticksToUnixMs(ticks)));
+        html += num(T.dotnet, String(C.ticksToDotnet(ticks)), true);
         var g = C.ticksToGeneralized(ticks);
-        html += row(T.gen, g || T.tooFar, !!g);
+        html += g ? num(T.gen, g, true) : pair(T.gen, [T.tooFar], { wide: true });
       }
     }
-    html += '</tbody></table>';
+    if (example) { html = html.replace(/<button .*?<\/button>/g, ''); topCopy = ''; }   // 例は、コピーに入れない
+    el.out.innerHTML = lead((example ? '<span class="example-mark">' + esc(T.example) + '</span>' : '') + esc(attr || T.source[p.source]), top, sub, topCopy, notice) + '<dl class="v3-list">' + html + '</dl>';
+
+    // 面の下: .NET の読み違いの手がかり、確かめるコマンド、リンク
+    var more = '';
     if (p.source === 'filetime' && C.looksLikeDotnet(p.value)) {
-      html += '<p class="small">' + esc(fmt(T.dotnetHint, { d: C.formatUtc(C.dotnetToTicks(p.value)) })) + '</p>';
+      more += '<p>' + esc(fmt(T.dotnetHint, { d: C.formatUtc(C.dotnetToTicks(p.value)) })) + '</p>';
     }
     var sn = C.snippets(info.kind === 'datetime' || info.kind === 'never' || info.kind === 'zero' ? ticks : info.ticks, info.kind);
     if (sn.length) {
-      html += '<details class="snippets"><summary>' + (LANG === 'ja' ? 'PowerShell・コマンドで確かめる（表示するだけ。実行はしません）' : 'Check it in PowerShell or cmd (shown as text only; nothing runs here)') + '</summary><pre>' + esc(sn.join('\n')) + '</pre></details>';
+      more += '<details class="snippets"><summary>' + (LANG === 'ja' ? 'PowerShell・コマンドで確かめる（表示するだけ。実行はしません）' : 'Check it in PowerShell or cmd (shown as text only; nothing runs here)') + '</summary><pre>' + esc(sn.join('\n')) + '</pre></details>';
     }
-    html += '<p class="actions"><button type="button" class="btn" id="share">' + (LANG === 'ja' ? 'この結果のリンクをコピー' : 'Copy a link to this value') + '</button></p>';
+    if (!example) more += '<p class="actions"><button type="button" class="btn" id="share">' + (LANG === 'ja' ? 'この結果のリンクをコピー' : 'Copy a link to this value') + '</button></p>';
     // README「ツールを追加するとき」21: 結果の直後に 1 行だけ
-    html += '<p class="next">' + (LANG === 'ja'
-      ? 'ほかの属性もまとめて見るなら → <a href="../ADSearch/">ADSearch</a>（RSAT なしで AD のユーザー・グループを検索する PowerShell）'
-      : 'Need these attributes for many users at once? → <a href="../../ADSearch/en/">ADSearch</a> (search AD from PowerShell without RSAT)') + '</p>';
-    el.out.hidden = false;
-    // 例には、コピーとリンクのボタンを出さない
-    if (example) { el.out.innerHTML = html.replace(/<p class="actions">.*?<\/p>| <button .*?<\/button>/g, ''); return; }
-    el.out.innerHTML = html;
+    more += '<p class="next">' + (LANG === 'ja'
+      ? 'ほかの属性もまとめて見るなら <a href="../ADSearch/">ADSearch</a>（RSAT なしで AD のユーザー・グループを検索する PowerShell）'
+      : 'Need these attributes for many users at once? <a href="../../ADSearch/en/">ADSearch</a> (search AD from PowerShell without RSAT)') + '</p>';
+    el.more.innerHTML = more;
+    if (example) return;
     $('share').addEventListener('click', function () {
       var url = location.href.split('#')[0] + C.toShareHash(p.source === 'filetime' ? String(p.value) : p.raw, attr);
       history.replaceState(null, '', url);
@@ -334,14 +388,35 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
     else done(false);
   }
+  // 結果は押したボタンに 2 秒（失敗も）。読み上げの 1 行（#copied）も同じ間だけ
+  var told = null;
+  function quiet() {
+    if (!told) return;
+    told.b.classList.remove('is-done', 'is-fail');
+    if (told.text) told.b.textContent = told.text;
+    el.copied.textContent = '';
+    told = null;
+  }
+  function tell(b, ok) {
+    clearTimeout(tell.t);
+    quiet();
+    var t = ok ? T.copied : T.cannot, icon = b.classList.contains('v3-copy');
+    told = { b: b, text: icon ? '' : b.textContent };
+    b.classList.add(ok ? 'is-done' : 'is-fail');
+    if (!icon) b.textContent = t;
+    el.copied.textContent = t;
+    tell.t = setTimeout(quiet, 2000);
+  }
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('button.copy');
-    if (b) copyText(b.getAttribute('data-copy'), T.copied);
+    var b = e.target.closest && e.target.closest('[data-copy]');
+    if (!b) return;
+    Promise.resolve().then(function () { return navigator.clipboard.writeText(b.getAttribute('data-copy')); }).then(function () { tell(b, true); }, function () { tell(b, false); });
   });
 
   // --- イベント ---
   el.input.addEventListener('input', renderSingle);
   el.mode.addEventListener('change', renderSingle);
+  el.mode.addEventListener('change', updateSummaries);
   el.attr.addEventListener('change', renderSingle);
   el.maxAge.addEventListener('input', renderSingle);
   el.maxAge.addEventListener('input', updateSummaries);
@@ -362,6 +437,7 @@
       el.attr.value = '';
       el.mode.value = 'auto';
       renderSingle();
+      updateSummaries();
       el.input.focus();
     });
   });
