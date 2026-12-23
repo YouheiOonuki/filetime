@@ -66,7 +66,7 @@
       },
       pwdExpiry: 'パスワードの期限（最大有効期間 {d} 日として）', aducRow: 'ADUC の表示（期限: 次の日の終わり）',
       copied: 'コピーしました', copyFail: 'コピーできませんでした。選択してコピーしてください。',
-      shareDone: 'この値を開くリンクをコピーしました（値はリンクの # 以降に入り、サーバーには送られません）。',
+      shareDone: 'この結果のリンクをコピーしました（値はリンクの # 以降に入り、サーバーには送られません）。',
       bulkCount: '{n} 件を変換しました', bulkNone: '変換できる値が見つかりませんでした。「属性名 : 値」の行（Get-ADUser -Properties * の出力など）か、18 桁の数を貼り付けてください。',
       bulkHead: ['行', '属性', '値', 'UTC', '選んだタイムゾーン', '意味'], bulkName: '名前', guessed: '（属性不明・FILETIME とみなした）',
       bulkLimit: '先頭 {n} 件だけ表示しています。',
@@ -241,7 +241,7 @@
     if (sn.length) {
       html += '<details class="snippets"><summary>' + (LANG === 'ja' ? 'PowerShell・コマンドで確かめる（表示するだけ。実行はしません）' : 'Check it in PowerShell or cmd (shown as text only; nothing runs here)') + '</summary><pre>' + esc(sn.join('\n')) + '</pre></details>';
     }
-    html += '<p class="actions"><button type="button" class="btn" id="share">' + (LANG === 'ja' ? 'この値を開くリンクをコピー' : 'Copy a link to this value') + '</button></p>';
+    html += '<p class="actions"><button type="button" class="btn" id="share">' + (LANG === 'ja' ? 'この結果のリンクをコピー' : 'Copy a link to this value') + '</button></p>';
     // README「ツールを追加するとき」21: 結果の直後に 1 行だけ
     html += '<p class="next">' + (LANG === 'ja'
       ? 'ほかの属性もまとめて見るなら → <a href="../ADSearch/">ADSearch</a>（RSAT なしで AD のユーザー・グループを検索する PowerShell）'
