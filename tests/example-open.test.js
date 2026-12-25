@@ -154,3 +154,27 @@ for (const [i, lang] of ['ja', 'en'].entries()) {
     assert.doesNotMatch(h, /app-header|app-main|app-footer|class="card/);
   });
 }
+
+for (const lang of ['ja', 'en']) {
+  test(`${lang}: 数値の種類を選んで作った共有リンクは、開いた側でも同じ答え`, () => {
+    for (const [mode, v] of [['dotnet', '638000000000000000'], ['filetime', '1000000'], ['unix', '134347122000000000'.slice(0, 12)], ['unixms', '1790238600'], ['auto', '134347122000000000']]) {
+      const p = open(lang);
+      p.$('mode').value = mode; p.type(v);
+      p.$('share').fire('click');
+      const q = open(lang, { hash: p.urls[0].slice(p.urls[0].indexOf('#')) });
+      assert.equal(q.out(), p.out(), mode);
+      assert.equal(q.$('mode').value, mode);
+    }
+  });
+
+  test(`${lang}: 行に属性名があれば、選んだままの属性より優先する。名前の無い値・知らない名前には選んだ属性`, () => {
+    const p = open(lang), lead = () => text(p.out());
+    p.$('attr').value = 'pwdLastSet';
+    p.type('accountExpires: 0');
+    assert.equal(lead(), LEAD[2][lang === 'ja' ? 1 : 2]);
+    p.type('0');
+    assert.equal(lead(), LEAD[3][lang === 'ja' ? 1 : 2]);
+    p.type('foo: 0');
+    assert.equal(lead(), LEAD[3][lang === 'ja' ? 1 : 2]);
+  });
+}

@@ -225,7 +225,8 @@
   function renderSingle() {
     var example = !el.input.value.trim();
     var p = example ? C.parseSingle(EXAMPLE, 'auto', tz) : C.parseSingle(el.input.value, el.mode.value, tz);
-    var attr = (!example && el.attr.value) || p.attr || '';
+    // 行に日時の属性の名前があればそれ。無い時・知らない名前の時は、選んだ属性
+    var attr = (C.attrKind(p.attr) && p.attr) || (!example && el.attr.value) || p.attr || '';
     el.out.ariaLive = example ? 'off' : 'polite';   // 例は読み上げない
     el.err.hidden = p.ok;
     el.err.textContent = p.ok ? '' : T.err[p.error] || T.err.number;
@@ -305,7 +306,7 @@
     el.more.innerHTML = more;
     if (example) return;
     $('share').addEventListener('click', function () {
-      var url = location.href.split('#')[0] + C.toShareHash(p.source === 'filetime' ? String(p.value) : p.raw, attr);
+      var url = location.href.split('#')[0] + C.toShareHash(p.source === 'filetime' ? String(p.value) : p.raw, attr, el.mode.value);
       history.replaceState(null, '', url);
       copyText(url, T.shareDone);
     });
@@ -450,6 +451,7 @@
       var opt = Array.prototype.some.call(el.attr.options, function (o) { return o.value === shared.attr; });
       if (opt) el.attr.value = shared.attr; else el.input.value = shared.attr + ' : ' + shared.value;
     }
+    if (shared.mode) el.mode.value = shared.mode;
     el.msg.textContent = T.loadedShare;
   }
   renderSingle();

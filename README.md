@@ -16,7 +16,7 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 - **日時 → 数値**: LDAP フィルター・Get-ADUser -Filter の例つき
 - **まとめて変換**: `Get-ADUser -Properties *`・ldifde・csvde の出力、`Format-Table` の表、`Export-Csv` の CSV（`#TYPE` の行つきも）、「名前=値」、18 桁の数の並びから、日時の属性と FILETIME らしい大きさの数だけを拾って表に。TSV でコピー
 - PowerShell・w32tm の確認用コマンドを文字として表示（実行はしない）
-- 共有リンク `#v=値&a=属性名`（`#` 以降なのでサーバーに送られない）
+- 共有リンク `#v=値&a=属性名&m=数値の種類`（自動の時は `&m=` を付けない。`#` 以降なのでサーバーに送られない）
 - 結果の直後に ADSearch への導線を 1 行（サイト README の 21）
 - 保存するのはタイムゾーンの選択だけ（`filetime_tz`）。ファイルへの書き出し・読み込み（サイト README の 20）は、保存しているのが表示の設定 1 つだけなので付けていない
 

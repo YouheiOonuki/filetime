@@ -286,6 +286,13 @@ test('共有リンク #v=', () => {
   assert.equal(C.fromShareHash(''), null);
 });
 
+test('共有リンクの数値の種類 &m=', () => {
+  assert.equal(C.toShareHash('638000000000000000', '', 'dotnet'), '#v=638000000000000000&m=dotnet');
+  assert.equal(C.toShareHash('1', 'pwdLastSet', 'auto'), '#v=1&a=pwdLastSet');   // 自動なら今までの形
+  assert.deepEqual(C.fromShareHash('#v=1&a=pwdLastSet&m=unix'), { value: '1', attr: 'pwdLastSet', mode: 'unix' });
+  assert.deepEqual(C.fromShareHash('#v=1&m=zz'), { value: '1', attr: '' });
+});
+
 test('コマンド例（表示するだけ）', () => {
   const s = C.snippets(128271382742968750n, 'datetime');
   assert.equal(s[0], '[datetime]::FromFileTimeUtc(128271382742968750)');

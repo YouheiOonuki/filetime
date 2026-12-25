@@ -536,11 +536,13 @@
   function bulkName(item) { return (item && (item.label || item.dn)) || ''; }
   function bulkHasNames(items) { return (items || []).some(function (it) { return bulkName(it) !== ''; }); }
 
-  // --- 共有リンク（#v=値、&a=属性名。入力内容は # 以降だけに入れる） ---
+  // --- 共有リンク（#v=値、&a=属性名、&m=数値の種類。入力内容は # 以降だけに入れる） ---
 
-  function toShareHash(value, attr) {
+  var SHARE_MODES = ['filetime', 'unix', 'unixms', 'dotnet', 'gentime', 'datetime'];   // 自動（auto）は書かない
+  function toShareHash(value, attr, mode) {
     var h = '#v=' + encodeURIComponent(String(value));
     if (attr) h += '&a=' + encodeURIComponent(attr);
+    if (SHARE_MODES.indexOf(mode) >= 0) h += '&m=' + mode;
     return h;
   }
   function fromShareHash(hash) {
@@ -553,7 +555,9 @@
       try { o[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) { /* 壊れた値は無視 */ }
     });
     if (!o.v) return null;
-    return { value: String(o.v).slice(0, 80), attr: o.a && /^[A-Za-z][\w-]{0,63}$/.test(o.a) ? o.a : '' };
+    var r = { value: String(o.v).slice(0, 80), attr: o.a && /^[A-Za-z][\w-]{0,63}$/.test(o.a) ? o.a : '' };
+    if (SHARE_MODES.indexOf(o.m) >= 0) r.mode = o.m;
+    return r;
   }
 
   // --- 手元で確かめるためのコマンド（文字列として表示するだけ。実行はしない） ---
