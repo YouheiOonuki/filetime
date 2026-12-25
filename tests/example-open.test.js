@@ -13,8 +13,8 @@ const UTC = '2026-09-24 08:30:00';
 const PAGES = { ja: 'index.html', en: 'en/index.html' };
 const MARK = { ja: '<span class="example-mark">例</span>', en: '<span class="example-mark">Example</span>' };
 
-function open(lang, { now = '2026-12-22T00:00:00Z', hash = '' } = {}) {
-  const els = {}, docOn = {}, store = {}, copied = [], urls = [], chips = [];
+function open(lang, { now = '2026-12-22T00:00:00Z', hash = '', options = [] } = {}) {
+  const els = {}, docOn = {}, winOn = {}, store = {}, copied = [], urls = [], chips = [];
   let used = 0;
   const el = (attrs = {}) => {
     const on = {};
@@ -26,17 +26,18 @@ function open(lang, { now = '2026-12-22T00:00:00Z', hash = '' } = {}) {
     };
   };
   const $ = (id) => (els[id] ||= el());
-  $('mode').value = 'auto'; $('max-age').value = '42';
+  $('mode').value = 'auto'; $('attr').options = options; $('max-age').value = '42';
   for (const m of read(PAGES[lang]).matchAll(/data-example="([^"]*)"/g)) chips.push(el({ 'data-example': m[1] }));
   class FixedDate extends Date {
     constructor(...a) { if (a.length) super(...a); else super(FixedDate.now()); }
     static now() { return Date.parse(now); }
   }
-  const window = { YorozuScreen: { detailsSummary() {} }, yzUsed() { used++; } };
+  const window = { YorozuScreen: { detailsSummary() {} }, yzUsed() { used++; }, addEventListener(t, f) { winOn[t] = f; } };
+  const location = { hash, href: 'https://example.test/' };
   const ctx = vm.createContext({
     window, console, Date: FixedDate, setTimeout: () => 0, clearTimeout() {},
     document: { documentElement: { lang }, getElementById: $, querySelectorAll: () => chips, addEventListener(t, f) { docOn[t] = f; } },
-    location: { hash, href: 'https://example.test/' }, history: { replaceState: (a, b, u) => urls.push(u) },
+    location, history: { replaceState: (a, b, u) => urls.push(u) },
     navigator: { clipboard: { writeText: (t) => { copied.push(t); return Promise.resolve(); } } },
     localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } },
   });
@@ -44,6 +45,7 @@ function open(lang, { now = '2026-12-22T00:00:00Z', hash = '' } = {}) {
   if (!window.Calc) window.Calc = ctx.Calc;
   vm.runInContext(read('main.js'), ctx);
   return { $, chips, store, copied, urls, used: () => used, out: () => $('result').innerHTML, more: () => $('more').innerHTML, err: () => ($('value-err').hidden ? '' : $('value-err').textContent), live: () => $('result').ariaLive,
+    paste(h) { location.hash = h; winOn.hashchange?.({}); },
     type(v) { $('value').value = v; $('value').fire('input'); } };
 }
 
@@ -152,5 +154,46 @@ for (const [i, lang] of ['ja', 'en'].entries()) {
     assert.deepEqual([...at].sort((a, b) => a - b), at);
     assert.ok(h.indexOf('skin-v3.css') > h.indexOf('style.css"'));
     assert.doesNotMatch(h, /app-header|app-main|app-footer|class="card/);
+  });
+}
+
+for (const lang of ['ja', 'en']) {
+  test(`${lang}: 数値の種類を選んで作った共有リンクは、開いた側でも同じ答え`, () => {
+    for (const [mode, v] of [['dotnet', '638000000000000000'], ['filetime', '1000000'], ['unix', '134347122000000000'.slice(0, 12)], ['unixms', '1790238600'], ['auto', '134347122000000000']]) {
+      const p = open(lang);
+      p.$('mode').value = mode; p.type(v);
+      p.$('share').fire('click');
+      const q = open(lang, { hash: p.urls[0].slice(p.urls[0].indexOf('#')) });
+      assert.equal(q.out(), p.out(), mode);
+      assert.equal(q.$('mode').value, mode);
+    }
+  });
+
+  test(`${lang}: 行に属性名があれば、選んだままの属性より優先する。名前の無い値・知らない名前には選んだ属性`, () => {
+    const p = open(lang), lead = () => text(p.out());
+    p.$('attr').value = 'pwdLastSet';
+    p.type('accountExpires: 0');
+    assert.equal(lead(), LEAD[2][lang === 'ja' ? 1 : 2]);
+    p.type('0');
+    assert.equal(lead(), LEAD[3][lang === 'ja' ? 1 : 2]);
+    p.type('foo: 0');
+    assert.equal(lead(), LEAD[3][lang === 'ja' ? 1 : 2]);
+  });
+}
+
+for (const lang of ['ja', 'en']) {
+  test(`${lang}: 開いたまま #v= を貼り替えると、そのリンクを新しく開いた時と同じになる。ほかの # では替えない`, () => {
+    const links = ['#v=134347122000000000&a=pwdLastSet', '#v=638000000000000000&m=dotnet', '#v=0&a=accountExpires', '#v=1790238600', '#v=5&a=foo', '#v=abc'];
+    const state = (p) => ['value', 'attr', 'mode', 'msg'].map((k) => p.$(k).value + '|' + p.$(k).textContent).concat(p.out(), p.more(), p.err());
+    const options = [{ value: '' }, { value: 'pwdLastSet' }, { value: 'accountExpires' }];
+    const fresh = (hash) => open(lang, { hash, options });
+    for (const from of ['', ...links]) for (const to of links) {
+      const p = fresh(from);
+      p.paste(to);
+      assert.deepEqual(state(p), state(fresh(to)), from + ' → ' + to);
+    }
+    const p = fresh(links[1]), s = state(p);
+    p.paste('#about-tool');
+    assert.deepEqual(state(p), s);
   });
 }

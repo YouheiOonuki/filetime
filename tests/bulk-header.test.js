@@ -30,7 +30,7 @@ function bulkHeaders(lang, pasted) {
     querySelectorAll() { return []; },
     addEventListener() {}
   };
-  const window = { YorozuScreen: { detailsSummary() {} } };
+  const window = { YorozuScreen: { detailsSummary() {} }, addEventListener() {} };
   const ctx = { window, document, location: { hash: '', href: 'https://example.test/' }, navigator: {}, localStorage: { getItem() { return null; }, setItem() {} }, Intl, Date, setTimeout, clearTimeout, BigInt, console };
   ctx.self = window;
   vm.createContext(ctx);
