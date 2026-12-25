@@ -444,8 +444,11 @@
   });
 
   // 共有リンク（#v=）で開いたとき
-  var shared = C.fromShareHash(location.hash);
-  if (shared) {
+  function openShared() {
+    var shared = C.fromShareHash(location.hash);
+    if (!shared) return false;
+    el.attr.value = '';
+    el.mode.value = 'auto';
     el.input.value = shared.value;
     if (shared.attr) {
       var opt = Array.prototype.some.call(el.attr.options, function (o) { return o.value === shared.attr; });
@@ -453,8 +456,16 @@
     }
     if (shared.mode) el.mode.value = shared.mode;
     el.msg.textContent = T.loadedShare;
+    return true;
   }
+  openShared();
   renderSingle();
   renderReverse();
   updateSummaries();
+  // 開いたまま URL を貼り替えた時は読み込み直しが起きないので、ここで開き直す。ほかの #（ページの中のリンク）では何もしない
+  window.addEventListener('hashchange', function () {
+    if (!openShared()) return;
+    renderSingle();
+    updateSummaries();
+  });
 })();
